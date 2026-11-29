@@ -141,6 +141,9 @@ public class ContactoActivity extends AppCompatActivity {
             // Enviar mensaje
             btnEnviarMensaje.setEnabled(false);
 
+            // Indicar que comienza la operación asíncrona
+            EspressoIdlingResource.incrementar();
+
             apiService.enviarContacto(datos).enqueue(
                     new Callback<Map<String, Object>>() {
 
@@ -148,6 +151,8 @@ public class ContactoActivity extends AppCompatActivity {
                         public void onResponse(
                                 Call<Map<String, Object>> call,
                                 Response<Map<String, Object>> response) {
+
+                        try {
 
                             btnEnviarMensaje.setEnabled(true);
 
@@ -170,12 +175,18 @@ public class ContactoActivity extends AppCompatActivity {
                                         Toast.LENGTH_SHORT
                                 ).show();
                             }
+                        } finally {
+                            // Indicar que finalizó la operación asíncrona
+                            EspressoIdlingResource.decrementar();
+                            }
                         }
 
                         @Override
                         public void onFailure(
                                 Call<Map<String, Object>> call,
                                 Throwable t) {
+
+                        try {
 
                             btnEnviarMensaje.setEnabled(true);
 
@@ -184,6 +195,10 @@ public class ContactoActivity extends AppCompatActivity {
                                     "Error de conexión con el servidor",
                                     Toast.LENGTH_SHORT
                             ).show();
+                        } finally {
+                            // Indicar que finalizó la operación asíncrona
+                            EspressoIdlingResource.decrementar();
+                            }
                         }
                     }
             );
