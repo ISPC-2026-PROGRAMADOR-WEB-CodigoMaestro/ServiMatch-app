@@ -4,6 +4,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
 import androidx.test.espresso.IdlingRegistry;
+import androidx.test.espresso.accessibility.AccessibilityChecks;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -23,6 +24,10 @@ public class LoginTest {
     // Registrar el Idling Resource antes de cada prueba
     @Before
     public void registrarIdlingResource() {
+
+        AccessibilityChecks.enable()
+                .setRunChecksFromRootView(true);
+
         IdlingRegistry.getInstance()
                 .register(EspressoIdlingResource.idlingResource);
     }
