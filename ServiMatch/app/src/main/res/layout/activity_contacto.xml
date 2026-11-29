@@ -163,7 +163,8 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_whatsapp"
-                        android:contentDescription="WhatsApp"
+                        android:contentDescription="Imagen de WhatsApp"
+                        android:scaleType="centerCrop"
                         android:layout_marginEnd="16dp" />
 
                     <LinearLayout
@@ -201,7 +202,7 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_email"
-                        android:contentDescription="Correo electrónico"
+                        android:contentDescription="Imagen de Correo electrónico"
                         android:layout_marginEnd="16dp" />
 
                     <LinearLayout

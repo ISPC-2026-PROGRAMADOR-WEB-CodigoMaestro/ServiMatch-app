@@ -57,8 +57,8 @@
                     android:layout_width="100dp"
                     android:layout_height="100dp"
                     android:layout_gravity="center_horizontal"
-                    android:contentDescription="Foto de perfil"
-                    android:src="@drawable/ic_launcher_foreground" />
+                    android:contentDescription="Imagen de perfil predeterminada"
+                    android:src="@drawable/ic_perfil" />
 
                 <!-- NOMBRE DEL USUARIO -->
                 <TextView

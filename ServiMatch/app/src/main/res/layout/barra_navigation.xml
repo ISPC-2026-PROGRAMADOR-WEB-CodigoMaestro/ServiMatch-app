@@ -15,12 +15,14 @@
     <LinearLayout
         android:id="@+id/navInicio"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:layout_weight="1"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="4dp">
 
         <TextView
             android:id="@+id/iconInicio"
@@ -44,12 +46,14 @@
     <LinearLayout
         android:id="@+id/navContacto"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:layout_weight="1"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="4dp">
 
         <TextView
             android:id="@+id/iconContacto"
@@ -73,12 +77,14 @@
     <LinearLayout
         android:id="@+id/navPerfil"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:layout_weight="1"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="4dp">
 
         <TextView
             android:id="@+id/iconPerfil"
