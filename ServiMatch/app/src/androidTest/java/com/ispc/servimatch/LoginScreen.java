@@ -1,37 +1,52 @@
 package com.ispc.servimatch;
 
 import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
-import static androidx.test.espresso.action.ViewActions.typeText;
-import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.action.ViewActions.*;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.*;
 
 public class LoginScreen {
 
-    // Localizadores de los elementos del Login
-    private static final int CAMPO_USUARIO = R.id.etUsuario;
-    private static final int CAMPO_PASSWORD = R.id.etPassword;
-    private static final int BOTON_LOGIN = R.id.btnIngresar;
+    // Verificar que se visualice la pantalla de Login
+    public void verificarPantallaLogin() {
+        onView(withId(R.id.etUsuario))
+                .check(matches(isDisplayed()));
 
-    // Ingresar correo electrónico
-    public LoginScreen escribirUsuario(String usuario) {
-        onView(withId(CAMPO_USUARIO))
-                .perform(typeText(usuario), closeSoftKeyboard());
+        onView(withId(R.id.etPassword))
+                .check(matches(isDisplayed()));
 
-        return this;
+        onView(withId(R.id.btnIngresar))
+                .check(matches(isDisplayed()));
     }
 
-    // Ingresar contraseña
-    public LoginScreen escribirPassword(String password) {
-        onView(withId(CAMPO_PASSWORD))
-                .perform(typeText(password), closeSoftKeyboard());
-
-        return this;
+    // Ingresar el correo electrónico
+    public void escribirEmail(String email) {
+        onView(withId(R.id.etUsuario))
+                .perform(replaceText(email), closeSoftKeyboard());
     }
 
-    // Presionar el botón INGRESAR
-    public void pulsarLogin() {
-        onView(withId(BOTON_LOGIN))
+    // Ingresar la contraseña
+    public void escribirPassword(String password) {
+        onView(withId(R.id.etPassword))
+                .perform(replaceText(password), closeSoftKeyboard());
+    }
+
+    // Presionar el botón Ingresar
+    public void presionarIngresar() {
+        onView(withId(R.id.btnIngresar))
                 .perform(click());
+    }
+
+    // Acceder al formulario de registro
+    public void presionarRegistro() {
+        onView(withId(R.id.tvRegistro))
+                .perform(click());
+    }
+
+    // Realizar el proceso completo de inicio de sesión
+    public void iniciarSesion(String email, String password) {
+        escribirEmail(email);
+        escribirPassword(password);
+        presionarIngresar();
     }
 }
