@@ -38,6 +38,7 @@ public class AdminOficiosActivity extends AppCompatActivity {
     private LinearLayout contenedorOficios;
     private Spinner spinnerIconoOficio;
     private TextView txtIconoSeleccionado;
+    private TextView txtSinOficios;
 
     // NAVEGACIÓN
     private LinearLayout navInicioAdmin;
@@ -80,6 +81,7 @@ public class AdminOficiosActivity extends AppCompatActivity {
         contenedorOficios = findViewById(R.id.contenedorOficiosAdmin);
         spinnerIconoOficio = findViewById(R.id.spinnerIconoOficioAdmin);
         txtIconoSeleccionado = findViewById(R.id.txtIconoSeleccionadoAdmin);
+        txtSinOficios = findViewById(R.id.txtSinOficios);
 
         navInicioAdmin = findViewById(R.id.navInicioAdmin);
         navUsuariosAdmin = findViewById(R.id.navUsuariosAdmin);
@@ -115,11 +117,11 @@ public class AdminOficiosActivity extends AppCompatActivity {
     private void configurarSelectorIconos() {
         ArrayAdapter<String> adaptador = new ArrayAdapter<>(
                 this,
-                android.R.layout.simple_spinner_item,
+                R.layout.spinner_item,
                 nombresIconos
         );
         adaptador.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
+                R.layout.spinner_item
         );
         spinnerIconoOficio.setAdapter(adaptador);
         spinnerIconoOficio.setOnItemSelectedListener(
@@ -171,14 +173,8 @@ public class AdminOficiosActivity extends AppCompatActivity {
     private void mostrarOficios(List<Oficio> oficios) {
         contenedorOficios.removeAllViews();
 
-        if (oficios.isEmpty()) {
-            TextView mensaje = new TextView(this);
-            mensaje.setText("No hay oficios registrados.");
-            mensaje.setTextSize(16);
-            mensaje.setTextColor(getResources().getColor(R.color.texto_principal));
-            contenedorOficios.addView(mensaje);
-            return;
-        }
+        txtSinOficios.setVisibility(oficios.isEmpty() ? View.VISIBLE : View.GONE);
+        if (oficios.isEmpty()) return;
 
         for (Oficio oficio : oficios) {
             if (oficio == null) continue;
@@ -217,9 +213,12 @@ public class AdminOficiosActivity extends AppCompatActivity {
             return;
         }
 
-        String iconoSeleccionado = iconos[
-                spinnerIconoOficio.getSelectedItemPosition()
-                ];
+        int posicion = spinnerIconoOficio.getSelectedItemPosition();
+        if (posicion < 0 || posicion >= iconos.length) {
+            mostrarMensaje("Seleccioná un ícono válido.");
+            return;
+        }
+        String iconoSeleccionado = iconos[posicion];
 
         Map<String, String> datos = new HashMap<>();
         datos.put("nombre_oficio", nombre);
@@ -267,6 +266,7 @@ public class AdminOficiosActivity extends AppCompatActivity {
         EditText input = new EditText(this);
         input.setText(oficio.getNombre_oficio());
         input.setSingleLine(true);
+        input.setMinHeight(dp(48));
 
         LinearLayout contenedor = new LinearLayout(this);
         contenedor.setOrientation(LinearLayout.VERTICAL);
@@ -291,13 +291,14 @@ public class AdminOficiosActivity extends AppCompatActivity {
         Spinner selectorIcono = new Spinner(this);
         ArrayAdapter<String> adaptador = new ArrayAdapter<>(
                 this,
-                android.R.layout.simple_spinner_item,
+                R.layout.spinner_item,
                 nombresIconos
         );
         adaptador.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
+                R.layout.spinner_item
         );
         selectorIcono.setAdapter(adaptador);
+        selectorIcono.setMinimumHeight(dp(48));
 
         // Buscar el ícono actualmente guardado en Django.
         // Si es un ícono no incluido en la lista, conservarlo
@@ -328,10 +329,10 @@ public class AdminOficiosActivity extends AppCompatActivity {
                 etiquetas[i + 1] = nombresIconos[i];
             }
             ArrayAdapter<String> adaptadorActual = new ArrayAdapter<>(
-                    this, android.R.layout.simple_spinner_item, etiquetas
+                    this, R.layout.spinner_item, etiquetas
             );
             adaptadorActual.setDropDownViewResource(
-                    android.R.layout.simple_spinner_dropdown_item
+                    R.layout.spinner_item
             );
             selectorIcono.setAdapter(adaptadorActual);
             selectorIcono.setSelection(0);
@@ -378,9 +379,12 @@ public class AdminOficiosActivity extends AppCompatActivity {
                 return;
             }
 
-            String nuevoIcono = opcionesIconos[
-                    selectorIcono.getSelectedItemPosition()
-                    ];
+            int posicionElegida = selectorIcono.getSelectedItemPosition();
+            if (posicionElegida < 0 || posicionElegida >= opcionesIconos.length) {
+                mostrarMensaje("Seleccioná un ícono válido.");
+                return;
+            }
+            String nuevoIcono = opcionesIconos[posicionElegida];
 
             boolean cambioNombre = !nuevoNombre.equals(oficio.getNombre_oficio());
             boolean cambioIcono = !nuevoIcono.equals(iconoOriginal);

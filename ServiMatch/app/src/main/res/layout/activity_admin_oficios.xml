@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -21,7 +22,7 @@
             android:text="ServiMatch"
             android:textColor="@color/blanco"
             android:textSize="26sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -29,7 +30,8 @@
             android:layout_marginTop="6dp"
             android:text="Gestión de oficios"
             android:textColor="@color/blanco"
-            android:textSize="16sp"/>
+            android:textSize="16sp" />
+
     </LinearLayout>
 
     <!-- CONTENIDO -->
@@ -52,25 +54,29 @@
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="@color/texto_principal"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="16dp" />
 
+            <!-- NOMBRE DEL OFICIO -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Nombre del oficio"
                 android:textStyle="bold"
-                android:textColor="@color/texto_principal"/>
+                android:textColor="@color/texto_principal"
+                android:labelFor="@id/edtNombreOficioAdmin" />
 
             <EditText
                 android:id="@+id/edtNombreOficioAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:hint="Ejemplo: Electricista"
                 android:inputType="textCapWords"
                 android:textColorHint="@color/texto_secundario"
                 android:textColor="@color/texto_principal"
-                android:layout_marginBottom="20dp"/>
+                android:layout_marginBottom="20dp" />
 
+            <!-- SELECTOR DE ICONOS -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -78,16 +84,19 @@
                 android:text="Ícono del oficio"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="@color/texto_principal"/>
+                android:textColor="@color/texto_principal"
+                android:labelFor="@id/spinnerIconoOficioAdmin" />
 
             <Spinner
                 android:id="@+id/spinnerIconoOficioAdmin"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_marginBottom="12dp"
                 android:spinnerMode="dropdown"
-                android:contentDescription="Seleccionar ícono del oficio"/>
+                android:popupBackground="@color/blanco" />
 
+            <!-- VISTA PREVIA DEL ICONO -->
             <TextView
                 android:id="@+id/txtIconoSeleccionadoAdmin"
                 android:layout_width="match_parent"
@@ -96,28 +105,32 @@
                 android:gravity="center"
                 android:text="🛠"
                 android:textSize="38sp"
-                android:contentDescription="Vista previa del ícono seleccionado"/>
+                android:contentDescription="Vista previa del ícono seleccionado" />
 
-
+            <!-- GUARDAR OFICIO -->
             <Button
                 android:id="@+id/btnGuardarOficioAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:text="Guardar oficio"
                 android:textAllCaps="false"
                 android:textColor="@color/blanco"
-                android:backgroundTint="@color/color_primario_oscuro"/>
+                android:backgroundTint="@color/color_primario_oscuro" />
 
+            <!-- VOLVER -->
             <Button
                 android:id="@+id/btnVolverOficiosAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_marginTop="12dp"
                 android:text="Volver"
                 android:textAllCaps="false"
                 android:textColor="@color/blanco"
-                android:backgroundTint="@color/color_primario"/>
+                android:backgroundTint="@color/color_primario" />
 
+            <!-- OFICIOS REGISTRADOS -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -126,15 +139,27 @@
                 android:text="Oficios registrados"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="@color/texto_principal"/>
+                android:textColor="@color/texto_principal" />
 
+            <!-- MENSAJE SIN OFICIOS -->
+            <TextView
+                android:id="@+id/txtSinOficios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No hay oficios registrados."
+                android:textSize="16sp"
+                android:textColor="@color/texto_principal"
+                android:visibility="gone" />
+
+            <!-- LISTADO DE OFICIOS -->
             <LinearLayout
                 android:id="@+id/contenedorOficiosAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"/>
+                android:orientation="vertical" />
 
         </LinearLayout>
+
     </ScrollView>
 
     <!-- NAVEGACIÓN ADMINISTRADOR -->
@@ -142,6 +167,6 @@
         android:id="@+id/barraNavigationAdmin"
         layout="@layout/barra_navigation_admin"
         android:layout_width="match_parent"
-        android:layout_height="72dp"/>
+        android:layout_height="wrap_content" />
 
 </LinearLayout>
