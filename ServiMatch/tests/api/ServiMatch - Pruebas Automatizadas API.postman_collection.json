@@ -1,0 +1,2634 @@
+{
+  "info": {
+    "_postman_id": "c995aa67-4a0c-4bbf-af97-ae562e5b1ee5",
+    "name": "ServiMatch - Pruebas Automatizadas API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53743632",
+    "_collection_link": "https://go.postman.co/collection/53743632-c995aa67-4a0c-4bbf-af97-ae562e5b1ee5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "AUT-API-11 - Inicio de sesión exitoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-11 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"El inicio de sesión fue exitoso\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.mensaje).to.eql(\"Login exitoso\");\r\n});\r\n\r\npm.test(\"La respuesta contiene datos válidos del usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.id).to.be.a(\"number\");\r\n    pm.expect(respuesta.id).to.be.above(0);\r\n    pm.expect(respuesta.nombre).to.be.a(\"string\");\r\n    pm.expect(respuesta.nombre).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La respuesta contiene un rol válido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.id_rol).to.be.a(\"number\");\r\n    pm.expect(respuesta.rol).to.be.a(\"string\");\r\n\r\n    const roles = {\r\n        10: \"Administrador\",\r\n        11: \"Estándar\"\r\n    };\r\n\r\n    pm.expect(respuesta.rol).to.eql(roles[respuesta.id_rol]);\r\n});\r\n\r\npm.test(\"Se recibió un token JWT\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.access).to.be.a(\"string\");\r\n    pm.expect(respuesta.access.split(\".\")).to.have.lengthOf(3);\r\n});\r\n\r\npm.test(\"La contraseña no aparece en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\nif (pm.response.code === 200) {\r\n    const respuesta = pm.response.json();\r\n\r\n    // Actualizar token JWT\r\n    if (\r\n        typeof respuesta.access === \"string\" &&\r\n        respuesta.access.length > 0\r\n    ) {\r\n        pm.collectionVariables.set(\"token\", respuesta.access);\r\n    }\r\n\r\n    // Guardar ID del usuario autenticado\r\n    if (\r\n        typeof respuesta.id === \"number\" &&\r\n        respuesta.id > 0\r\n    ) {\r\n        pm.collectionVariables.set(\"usuarioAutenticadoId\", respuesta.id);\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{emailLogin}}\",\r\n    \"contrasena\": \"{{passwordLogin}}\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-12 - Login con contraseña incorrecta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-12 - Código HTTP 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje indica que las credenciales son incorrectas\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.error).to.eql(\"Credenciales incorrectas\");\r\n});\r\n\r\npm.test(\"La respuesta no expone datos del usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"nombre\");\r\n    pm.expect(respuesta).to.not.have.property(\"id_rol\");\r\n    pm.expect(respuesta).to.not.have.property(\"rol\");\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{emailLogin}}\",\r\n    \"contrasena\": \"ContrasenaIncorrecta123\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-13 – Inicio de sesión con correo inexistente.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-13 - Código HTTP 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje indica que las credenciales son incorrectas\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.error).to.eql(\"Credenciales incorrectas\");\r\n});\r\n\r\npm.test(\"La respuesta no expone datos del usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"nombre\");\r\n    pm.expect(respuesta).to.not.have.property(\"id_rol\");\r\n    pm.expect(respuesta).to.not.have.property(\"rol\");\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"rodriguezsanchez@.com.ar\",\r\n    \"contrasena\": \"{{passwordLogin}}\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-14 - Login con campos vacíos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-14 - Código HTTP 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje indica que las credenciales son incorrectas\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.error).to.eql(\"Credenciales incorrectas\");\r\n});\r\n\r\npm.test(\"La respuesta no expone datos del usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"nombre\");\r\n    pm.expect(respuesta).to.not.have.property(\"id_rol\");\r\n    pm.expect(respuesta).to.not.have.property(\"rol\");\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"\",\r\n    \"contrasena\": \"\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-27 – Acceso con token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-27 - Código HTTP 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"detail\");\r\n});\r\n\r\npm.test(\"El mensaje indica que el token es inválido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.detail).to.eql(\"Token inválido\");\r\n});\r\n\r\npm.test(\"La respuesta no expone datos de usuarios\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"email\");\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{apiKey}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-55 – Acceso sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"El mensaje indica que no se proporcionaron credenciales\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.detail)\r\n        .to.eql(\"Authentication credentials were not provided.\");\r\n});\r\n\r\npm.test(\"La respuesta no expone datos de usuarios\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.be.an(\"array\");\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"email\");\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "AUT-API-05 - Registro exitoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const usuario = pm.response.json();\r\n\r\nconst datosEnviados = JSON.parse(\r\n    pm.variables.replaceIn(pm.request.body.raw)\r\n);\r\n\r\n// TEST 1: Código HTTP\r\npm.test(\"AUT-API-05 - Código HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\n// TEST 2: Respuesta JSON\r\npm.test(\"La respuesta es JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\n// TEST 3: ID válido\r\npm.test(\"El usuario registrado tiene un ID válido\", function () {\r\n    pm.expect(usuario.id).to.be.a(\"number\");\r\n    pm.expect(usuario.id).to.be.above(0);\r\n});\r\n\r\n// TEST 4: Datos correctos\r\npm.test(\"Los datos del usuario registrado son correctos\", function () {\r\n    pm.expect(usuario.nombre).to.eql(datosEnviados.nombre);\r\n    pm.expect(usuario.email).to.eql(datosEnviados.email);\r\n    pm.expect(usuario.dni).to.eql(datosEnviados.dni);\r\n    pm.expect(usuario.ubicacion).to.eql(datosEnviados.ubicacion);\r\n    pm.expect(usuario.oficio).to.eql(datosEnviados.oficio);\r\n});\r\n\r\n// TEST 5: Rol asignado automáticamente\r\npm.test(\"El usuario tiene asignado el rol Estándar\", function () {\r\n    pm.expect(usuario.rol).to.eql(11);\r\n});\r\n\r\n// TEST 6: Seguridad\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    pm.expect(usuario).to.not.have.property(\"contrasena\");\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\nif (\r\n    pm.response.code === 201 &&\r\n    Number.isInteger(usuario.id) &&\r\n    usuario.id > 0 &&\r\n    usuario.rol === 11 &&\r\n    usuario.email === datosEnviados.email &&\r\n    usuario.dni === datosEnviados.dni &&\r\n    String(usuario.id) !== String(\r\n        pm.collectionVariables.get(\"usuarioAutenticadoId\")\r\n    )\r\n) {\r\n    pm.collectionVariables.set(\"usuarioPruebaId\", usuario.id);\r\n}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Limpiar el ID del usuario de prueba anterior\r\npm.collectionVariables.unset(\"usuarioPruebaId\");\r\n\r\n// Generar datos del usuario de prueba\r\npm.collectionVariables.set(\"nombreRegistro\", \"Usuario Prueba\");\r\n\r\npm.collectionVariables.set(\"emailRegistro\",\r\n    \"prueba.\" + Date.now() + \"@example.com\");\r\n\r\npm.collectionVariables.set(\"dniRegistro\",\r\n    String(Math.floor(10000000 + Math.random() * 90000000)));\r\n\r\npm.collectionVariables.set(\"passwordRegistro\", \"Prueba1234*\");\r\n\r\npm.collectionVariables.set(\"ubicacionRegistro\", 13);\r\n\r\npm.collectionVariables.set(\"oficioRegistro\", 20);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"{{nombreRegistro}}\",\r\n    \"email\": \"{{emailRegistro}}\",\r\n    \"dni\": \"{{dniRegistro}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-15 - Obtener listado de usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-15 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un listado de usuarios\", function () {\r\n    const usuarios = pm.response.json();\r\n\r\n    pm.expect(usuarios).to.be.an(\"array\");\r\n    pm.expect(usuarios).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Los usuarios contienen los campos requeridos\", function () {\r\n    const usuarios = pm.response.json();\r\n\r\n    usuarios.forEach(function (usuario) {\r\n        pm.expect(usuario.id).to.be.a(\"number\");\r\n        pm.expect(usuario.nombre).to.be.a(\"string\");\r\n        pm.expect(usuario.email).to.be.a(\"string\");\r\n        pm.expect(usuario.dni).to.be.a(\"string\");\r\n        pm.expect(usuario.rol).to.be.a(\"number\");\r\n\r\n        pm.expect(usuario).to.have.property(\"oficio\");\r\n        pm.expect(usuario).to.have.property(\"ubicacion\");\r\n\r\n        pm.expect(\r\n            usuario.oficio === null ||\r\n            typeof usuario.oficio === \"number\"\r\n        ).to.be.true;\r\n\r\n        pm.expect(\r\n            usuario.ubicacion === null ||\r\n            typeof usuario.ubicacion === \"number\"\r\n        ).to.be.true;\r\n    });\r\n});\r\n\r\npm.test(\"Las contraseñas no se exponen en la respuesta\", function () {\r\n    const usuarios = pm.response.json();\r\n\r\n    usuarios.forEach(function (usuario) {\r\n        pm.expect(usuario).to.not.have.property(\"contrasena\");\r\n    });\r\n});\r\n\r\n// VALIDACIÓN DEL USUARIO AUTENTICADO\r\n\r\npm.test(\"El usuario autenticado existe en el listado\", function () {\r\n    const usuarios = pm.response.json();\r\n\r\n    const usuarioAutenticadoId = Number(\r\n        pm.collectionVariables.get(\"usuarioAutenticadoId\")\r\n    );\r\n\r\n    pm.expect(usuarioAutenticadoId).to.be.above(0);\r\n\r\n    const usuarioExiste = usuarios.some(function (usuario) {\r\n        return usuario.id === usuarioAutenticadoId;\r\n    });\r\n\r\n    pm.expect(usuarioExiste).to.be.true;\r\n});\r\n\r\n// VALIDACIÓN DEL USUARIO DE PRUEBA\r\n\r\npm.test(\"El usuario de prueba existe en el listado\", function () {\r\n    const usuarios = pm.response.json();\r\n\r\n    const usuarioPruebaId = Number(\r\n        pm.collectionVariables.get(\"usuarioPruebaId\")\r\n    );\r\n\r\n    pm.expect(usuarioPruebaId).to.be.above(0);\r\n\r\n    const usuarioExiste = usuarios.some(function (usuario) {\r\n        return usuario.id === usuarioPruebaId;\r\n    });\r\n\r\n    pm.expect(usuarioExiste).to.be.true;\r\n});\r\n\r\n// VALIDACIÓN DEL ROL DEL USUARIO DE PRUEBA\r\n\r\npm.test(\"El usuario de prueba tiene el rol Estándar\", function () {\r\n    const usuarios = pm.response.json();\r\n\r\n    const usuarioPruebaId = Number(\r\n        pm.collectionVariables.get(\"usuarioPruebaId\")\r\n    );\r\n\r\n    const usuarioPrueba = usuarios.find(function (usuario) {\r\n        return usuario.id === usuarioPruebaId;\r\n    });\r\n\r\n    pm.expect(usuarioPrueba).to.exist;\r\n    pm.expect(usuarioPrueba.rol).to.eql(11);\r\n});\r\n\r\n// VALIDACIÓN DE SEGURIDAD\r\n\r\npm.test(\"El usuario de prueba es diferente al usuario autenticado\", function () {\r\n    const usuarioAutenticadoId = Number(\r\n        pm.collectionVariables.get(\"usuarioAutenticadoId\")\r\n    );\r\n\r\n    const usuarioPruebaId = Number(\r\n        pm.collectionVariables.get(\"usuarioPruebaId\")\r\n    );\r\n\r\n    pm.expect(usuarioAutenticadoId).to.be.above(0);\r\n    pm.expect(usuarioPruebaId).to.be.above(0);\r\n\r\n    pm.expect(usuarioPruebaId).to.not.eql(usuarioAutenticadoId);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-16 - Obtener usuario por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const usuario = pm.response.json();\r\n\r\n// TEST 1: Código HTTP\r\npm.test(\"AUT-API-16 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\n// TEST 2: Respuesta JSON\r\npm.test(\"La respuesta es JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\n// TEST 3: ID correcto\r\npm.test(\"El ID del usuario de prueba es correcto\", function () {\r\n    pm.expect(usuario.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"usuarioPruebaId\"))\r\n    );\r\n});\r\n\r\n// TEST 4: Datos del usuario\r\npm.test(\"Los datos del usuario de prueba son correctos\", function () {\r\n    pm.expect(usuario.nombre).to.eql(\r\n        pm.collectionVariables.get(\"nombreRegistro\")\r\n    );\r\n\r\n    pm.expect(usuario.email).to.eql(\r\n        pm.collectionVariables.get(\"emailRegistro\")\r\n    );\r\n\r\n    pm.expect(usuario.dni).to.eql(\r\n        pm.collectionVariables.get(\"dniRegistro\")\r\n    );\r\n\r\n    pm.expect(usuario.ubicacion).to.eql(\r\n        Number(pm.collectionVariables.get(\"ubicacionRegistro\"))\r\n    );\r\n\r\n    pm.expect(usuario.oficio).to.eql(\r\n        Number(pm.collectionVariables.get(\"oficioRegistro\"))\r\n    );\r\n});\r\n\r\n// TEST 5: Rol del usuario\r\npm.test(\"El usuario de prueba tiene el rol Estándar\", function () {\r\n    pm.expect(usuario.rol).to.eql(11);\r\n});\r\n\r\n// TEST 6: Validación de seguridad\r\npm.test(\"El usuario consultado no es el usuario autenticado\", function () {\r\n    pm.expect(usuario.id).to.not.eql(\r\n        Number(pm.collectionVariables.get(\"usuarioAutenticadoId\"))\r\n    );\r\n});\r\n\r\n// TEST 7: Protección de contraseña\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    pm.expect(usuario).to.not.have.property(\"contrasena\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{usuarioPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-18 – Actualizar datos de usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const usuario = pm.response.json();\r\n\r\nconst datosEnviados = JSON.parse(\r\n    pm.variables.replaceIn(pm.request.body.raw)\r\n);\r\n\r\npm.test(\"AUT-API-18 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"El ID del usuario de prueba es correcto\", function () {\r\n    pm.expect(usuario.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"usuarioPruebaId\"))\r\n    );\r\n});\r\n\r\npm.test(\"El nombre se actualizó correctamente\", function () {\r\n    pm.expect(usuario.nombre).to.eql(datosEnviados.nombre);\r\n});\r\n\r\npm.test(\"Los datos del usuario son correctos\", function () {\r\n    pm.expect(usuario.nombre).to.eql(datosEnviados.nombre);\r\n    pm.expect(usuario.email).to.eql(datosEnviados.email);\r\n    pm.expect(usuario.dni).to.eql(datosEnviados.dni);\r\n    pm.expect(usuario.ubicacion).to.eql(datosEnviados.ubicacion);\r\n    pm.expect(usuario.oficio).to.eql(datosEnviados.oficio);\r\n});\r\n\r\npm.test(\"El usuario conserva el rol Estándar\", function () {\r\n    pm.expect(usuario.rol).to.eql(11);\r\n});\r\n\r\npm.test(\"El usuario actualizado no es el usuario autenticado\", function () {\r\n    pm.expect(usuario.id).to.not.eql(\r\n        Number(pm.collectionVariables.get(\"usuarioAutenticadoId\"))\r\n    );\r\n});\r\n\r\npm.test(\"La contraseña no aparece en la respuesta\", function () {\r\n    pm.expect(usuario).to.not.have.property(\"contrasena\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\nif (\r\n    pm.response.code === 200 &&\r\n    usuario.id === Number(pm.collectionVariables.get(\"usuarioPruebaId\")) &&\r\n    usuario.id !== Number(pm.collectionVariables.get(\"usuarioAutenticadoId\")) &&\r\n    usuario.rol === 11 &&\r\n    usuario.nombre === datosEnviados.nombre &&\r\n    usuario.email === datosEnviados.email &&\r\n    usuario.dni === datosEnviados.dni &&\r\n    usuario.ubicacion === datosEnviados.ubicacion &&\r\n    usuario.oficio === datosEnviados.oficio\r\n) {\r\n    pm.collectionVariables.set(\"nombreRegistro\", usuario.nombre);\r\n    pm.collectionVariables.set(\"emailRegistro\", usuario.email);\r\n    pm.collectionVariables.set(\"dniRegistro\", usuario.dni);\r\n    pm.collectionVariables.set(\"ubicacionRegistro\", usuario.ubicacion);\r\n    pm.collectionVariables.set(\"oficioRegistro\", usuario.oficio);\r\n}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const usuarioPruebaId = Number(\r\n    pm.collectionVariables.get(\"usuarioPruebaId\")\r\n);\r\n\r\nconst usuarioAutenticadoId = Number(\r\n    pm.collectionVariables.get(\"usuarioAutenticadoId\")\r\n);\r\n\r\n// Validar los IDs\r\nif (\r\n    !Number.isInteger(usuarioPruebaId) ||\r\n    usuarioPruebaId <= 0 ||\r\n    !Number.isInteger(usuarioAutenticadoId) ||\r\n    usuarioAutenticadoId <= 0 ||\r\n    usuarioPruebaId === usuarioAutenticadoId\r\n) {\r\n    console.error(\"Operación bloqueada: IDs inválidos o coincidentes\");\r\n    pm.execution.skipRequest();\r\n} else {\r\n\r\n    // Consultar el usuario antes de modificarlo\r\n    pm.sendRequest({\r\n        url: pm.variables.replaceIn(pm.request.url.toString()),\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": \"Bearer \" +\r\n                pm.collectionVariables.get(\"token\")\r\n        }\r\n    }, function (error, respuesta) {\r\n\r\n        if (error || respuesta.code !== 200) {\r\n            console.error(\"No se pudo verificar el usuario\");\r\n            pm.execution.skipRequest();\r\n            return;\r\n        }\r\n\r\n        const usuario = respuesta.json();\r\n\r\n        // Verificar identidad y rol\r\n        if (\r\n            usuario.id !== usuarioPruebaId ||\r\n            usuario.rol !== 11 ||\r\n            usuario.email !== pm.collectionVariables.get(\"emailRegistro\")\r\n        ) {\r\n            console.error(\"Operación bloqueada: no es el usuario de prueba\");\r\n            pm.execution.skipRequest();\r\n            return;\r\n        }\r\n\r\n        console.log(\"Usuario de prueba verificado correctamente\");\r\n    });\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario Prueba Actualizado\",\r\n    \"email\": \"{{emailRegistro}}\",\r\n    \"dni\": \"{{dniRegistro}}\",\r\n    \"rol\": 11,\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{usuarioPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-06 - Registro con correo duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-06 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un error en el campo email\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"email\");\r\n});\r\n\r\npm.test(\"El campo email contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.email).to.be.an(\"array\");\r\n    pm.expect(respuesta.email.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"El mensaje indica que el correo ya existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.email[0]).to.eql(\r\n        \"usuario with this email already exists.\"\r\n    );\r\n});\r\n\r\npm.test(\"No se presentan errores en otros campos\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(Object.keys(respuesta)).to.have.members([\"email\"]);\r\n});\r\n\r\npm.test(\"No se devuelve un ID de usuario registrado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verificar que exista un usuario de prueba registrado\r\nconst usuarioPruebaId = Number(\r\n    pm.collectionVariables.get(\"usuarioPruebaId\")\r\n);\r\n\r\nconst emailRegistro = pm.collectionVariables.get(\"emailRegistro\");\r\n\r\nif (!Number.isInteger(usuarioPruebaId) ||\r\n    usuarioPruebaId <= 0 ||\r\n    !emailRegistro) {\r\n\r\n    console.error(\"Primero ejecutar AUT-API-05\");\r\n    pm.execution.skipRequest();\r\n\r\n} else {\r\n\r\n    // Generar un DNI diferente al del usuario de prueba\r\n    let dni;\r\n\r\n    do {\r\n        dni = String(Math.floor(\r\n            10000000 + Math.random() * 90000000\r\n        ));\r\n    } while (\r\n        dni === String(pm.collectionVariables.get(\"dniRegistro\"))\r\n    );\r\n\r\n    pm.collectionVariables.set(\"dniCorreoDuplicado\", dni);\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario Correo Duplicado\",\r\n    \"email\": \"{{emailRegistro}}\",\r\n    \"dni\": \"{{dniCorreoDuplicado}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-07 - Registro con DNI duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-07 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un error en el campo DNI\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"dni\");\r\n});\r\n\r\npm.test(\"El campo DNI contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.dni).to.be.an(\"array\");\r\n    pm.expect(respuesta.dni.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"El mensaje indica que el DNI ya existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.dni[0]).to.eql(\r\n        \"usuario with this dni already exists.\"\r\n    );\r\n});\r\n\r\npm.test(\"No se presentan errores en otros campos\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(Object.keys(respuesta)).to.have.members([\"dni\"]);\r\n});\r\n\r\npm.test(\"No se devuelve un ID de usuario registrado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verificar que exista un usuario de prueba registrado\r\nconst usuarioPruebaId = Number(\r\n    pm.collectionVariables.get(\"usuarioPruebaId\")\r\n);\r\n\r\nconst dniRegistro = pm.collectionVariables.get(\"dniRegistro\");\r\n\r\nif (\r\n    !Number.isInteger(usuarioPruebaId) ||\r\n    usuarioPruebaId <= 0 ||\r\n    !dniRegistro\r\n) {\r\n    console.error(\"Primero ejecutar AUT-API-05\");\r\n    pm.execution.skipRequest();\r\n\r\n} else {\r\n\r\n    // Generar un correo electrónico diferente\r\n    pm.collectionVariables.set(\r\n        \"emailDniDuplicado\",\r\n        \"prueba.dni.\" + Date.now() + \"@example.com\"\r\n    );\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario DNI Duplicado\",\r\n    \"email\": \"{{emailDniDuplicado}}\",\r\n    \"dni\": \"{{dniRegistro}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-08 - Registro con DNI inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-08 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un error en el campo DNI\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"dni\");\r\n});\r\n\r\npm.test(\"El campo DNI contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.dni).to.be.an(\"array\");\r\n    pm.expect(respuesta.dni.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"El mensaje indica que el DNI es inválido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.dni[0]).to.eql(\r\n        \"Enter a valid value.\"\r\n    );\r\n});\r\n\r\npm.test(\"No se presentan errores en otros campos\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(Object.keys(respuesta)).to.have.members([\"dni\"]);\r\n});\r\n\r\npm.test(\"No se devuelve un ID de usuario registrado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Generar un correo electrónico diferente\r\npm.collectionVariables.set(\r\n    \"emailDniInvalido\",\r\n    \"prueba.dni.invalido.\" + Date.now() + \"@example.com\"\r\n);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario DNI Invalido\",\r\n    \"email\": \"{{emailDniInvalido}}\",\r\n    \"dni\": \"ABC12345\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-09 - Registro con correo inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TEST 1: Código HTTP\r\npm.test(\"AUT-API-09 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n// TEST 2: Respuesta JSON\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\n// TEST 3: Content-Type\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\n// TEST 4: Campo con error\r\npm.test(\"La respuesta contiene un error en el campo email\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.have.property(\"email\");\r\n});\r\n\r\n// TEST 5: Lista de errores\r\npm.test(\"El campo email contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.email).to.be.an(\"array\");\r\n    pm.expect(respuesta.email.length).to.be.above(0);\r\n});\r\n\r\n// TEST 6: Mensaje de error\r\npm.test(\"El mensaje indica que el correo es inválido\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.email[0]).to.eql(\r\n        \"Enter a valid email address.\"\r\n    );\r\n});\r\n\r\n// TEST 7: Validación aislada\r\npm.test(\"El único campo con error es email\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(Object.keys(respuesta)).to.eql([\"email\"]);\r\n});\r\n\r\n// TEST 8: Registro rechazado\r\npm.test(\"La respuesta no contiene un ID de usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\n// TEST 9: Seguridad\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\n// TEST 10: Tiempo de respuesta\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\r\n    \"dniCorreoInvalido\",\r\n    String(Math.floor(10000000 + Math.random() * 90000000))\r\n);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario Correo Invalido\",\r\n    \"email\": \"correo-invalido\",\r\n    \"dni\": \"{{dniCorreoInvalido}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-10 - Registro con campos obligatorios vacíos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TEST 1: Código HTTP\r\npm.test(\"AUT-API-10 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n// TEST 2: Respuesta JSON\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\n// TEST 3: Content-Type\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\n// TEST 4: Campos obligatorios\r\npm.test(\"La respuesta contiene errores en los campos obligatorios\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"nombre\");\r\n    pm.expect(respuesta).to.have.property(\"email\");\r\n    pm.expect(respuesta).to.have.property(\"contrasena\");\r\n    pm.expect(respuesta).to.have.property(\"dni\");\r\n});\r\n\r\n// TEST 5: Listas de errores\r\npm.test(\"Los campos obligatorios contienen listas de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    [\"nombre\", \"email\", \"contrasena\", \"dni\"].forEach(function (campo) {\r\n        pm.expect(respuesta[campo]).to.be.an(\"array\");\r\n        pm.expect(respuesta[campo].length).to.be.above(0);\r\n    });\r\n});\r\n\r\n// TEST 6: Mensajes de error\r\npm.test(\"Los mensajes indican que los campos no pueden estar vacíos\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    [\"nombre\", \"email\", \"contrasena\", \"dni\"].forEach(function (campo) {\r\n        pm.expect(respuesta[campo][0]).to.eql(\r\n            \"This field may not be blank.\"\r\n        );\r\n    });\r\n});\r\n\r\n// TEST 7: Validación aislada\r\npm.test(\"Los errores corresponden únicamente a los campos vacíos\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(Object.keys(respuesta)).to.have.members([\r\n        \"nombre\",\r\n        \"email\",\r\n        \"contrasena\",\r\n        \"dni\"\r\n    ]);\r\n});\r\n\r\n// TEST 8: Registro rechazado\r\npm.test(\"La respuesta no contiene un ID de usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\n// TEST 9: Tiempo de respuesta\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"\",\r\n    \"email\": \"\",\r\n    \"dni\": \"\",\r\n    \"contrasena\": \"\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}}\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-17 - Obtener usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-17 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"El mensaje indica que el usuario no existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.eql(\"Usuario no encontrado\");\r\n});\r\n\r\npm.test(\"La respuesta no expone datos del usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"nombre\");\r\n    pm.expect(respuesta).to.not.have.property(\"email\");\r\n    pm.expect(respuesta).to.not.have.property(\"dni\");\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n    pm.expect(respuesta).to.not.have.property(\"rol\");\r\n    pm.expect(respuesta).to.not.have.property(\"oficio\");\r\n    pm.expect(respuesta).to.not.have.property(\"ubicacion\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/999999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "999999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-24 – Registro con oficio inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-24 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un error en el campo oficio\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"oficio\");\r\n});\r\n\r\npm.test(\"El campo oficio contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.oficio).to.be.an(\"array\");\r\n    pm.expect(respuesta.oficio.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"El mensaje indica que el oficio no existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.oficio[0])\r\n        .to.include(\"object does not exist\");\r\n});\r\n\r\npm.test(\"El error corresponde al ID de oficio enviado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(respuesta.oficio[0])\r\n        .to.include(String(datosEnviados.oficio));\r\n});\r\n\r\npm.test(\"La respuesta no contiene otros errores de validación\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.all.keys(\"oficio\");\r\n});\r\n\r\npm.test(\"La respuesta no expone la contraseña\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const timestamp = Date.now();\r\n\r\npm.collectionVariables.set(\r\n    \"emailOficioInexistente\",\r\n    `oficio.inexistente.${timestamp}@example.com`\r\n);\r\n\r\npm.collectionVariables.set(\r\n    \"dniOficioInexistente\",\r\n    String(Math.floor(10000000 + Math.random() * 90000000))\r\n);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario Oficio Inexistente\",\r\n    \"email\": \"{{emailOficioInexistente}}\",\r\n    \"dni\": \"{{dniOficioInexistente}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": 999999\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-25 – Registro con ubicación inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TEST 1: Código HTTP\r\npm.test(\"AUT-API-25 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n// TEST 2: Formato JSON\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\n// TEST 3: Content-Type\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\n// TEST 4: Campo de error\r\npm.test(\"La respuesta contiene un error en el campo ubicacion\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"ubicacion\");\r\n});\r\n\r\n// TEST 5: Estructura del error\r\npm.test(\"El campo ubicacion contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.ubicacion).to.be.an(\"array\");\r\n    pm.expect(respuesta.ubicacion.length).to.be.above(0);\r\n});\r\n\r\n// TEST 6: Mensaje de error\r\npm.test(\"El mensaje indica que la ubicación no existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.ubicacion[0])\r\n        .to.include(\"object does not exist\");\r\n});\r\n\r\n// TEST 7: ID inexistente\r\npm.test(\"El error corresponde al ID de ubicación enviado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.ubicacion[0]).to.include(\"999999\");\r\n});\r\n\r\n// TEST 8: Ausencia de errores adicionales\r\npm.test(\"La respuesta solo contiene errores de ubicación\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(Object.keys(respuesta)).to.eql([\"ubicacion\"]);\r\n});\r\n\r\n// TEST 9: Registro rechazado\r\npm.test(\"La respuesta no contiene un ID de usuario creado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\n// TEST 10: Seguridad\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\n// TEST 11: Ausencia de token\r\npm.test(\"La respuesta no contiene un token de acceso\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"access\");\r\n});\r\n\r\n// TEST 12: Tiempo de respuesta\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const timestamp = Date.now();\r\n\r\npm.collectionVariables.set(\r\n    \"emailUbicacionInexistente\",\r\n    `ubicacion.inexistente.${timestamp}@example.com`\r\n);\r\n\r\npm.collectionVariables.set(\r\n    \"dniUbicacionInexistente\",\r\n    String(Math.floor(10000000 + Math.random() * 90000000))\r\n);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario Ubicacion Inexistente\",\r\n    \"email\": \"{{emailUbicacionInexistente}}\",\r\n    \"dni\": \"{{dniUbicacionInexistente}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": 999999,\r\n    \"oficio\": {{oficioRegistro}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-26 – Registro con rol inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TEST 1: Código HTTP\r\npm.test(\"AUT-API-26 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n// TEST 2: Formato JSON\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\n// TEST 3: Content-Type\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\n// TEST 4: Campo de error\r\npm.test(\"La respuesta contiene un error en el campo rol\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"rol\");\r\n});\r\n\r\n// TEST 5: Estructura del error\r\npm.test(\"El campo rol contiene una lista de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.rol).to.be.an(\"array\");\r\n    pm.expect(respuesta.rol.length).to.be.above(0);\r\n});\r\n\r\n// TEST 6: Mensaje de error\r\npm.test(\"El mensaje indica que el rol no existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.rol[0])\r\n        .to.include(\"object does not exist\");\r\n});\r\n\r\n// TEST 7: ID de rol incorrecto\r\npm.test(\"El error corresponde al ID de rol enviado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(respuesta.rol[0])\r\n        .to.include(String(datosEnviados.rol));\r\n});\r\n\r\n// TEST 8: Validación aislada\r\npm.test(\"No existen errores en otros campos\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.all.keys(\"rol\");\r\n});\r\n\r\n// TEST 9: Registro rechazado\r\npm.test(\"La respuesta no contiene un ID de usuario creado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\n// TEST 10: Seguridad\r\npm.test(\"La contraseña no se expone en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\n// TEST 11: Tiempo de respuesta\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const timestamp = Date.now();\r\n\r\npm.collectionVariables.set(\r\n    \"emailRolInexistente\",\r\n    `rol.inexistente.${timestamp}@example.com`\r\n);\r\n\r\npm.collectionVariables.set(\r\n    \"dniRolInexistente\",\r\n    String(Math.floor(10000000 + Math.random() * 90000000))\r\n);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Usuario Rol Inexistente\",\r\n    \"email\": \"{{emailRolInexistente}}\",\r\n    \"dni\": \"{{dniRolInexistente}}\",\r\n    \"contrasena\": \"{{passwordRegistro}}\",\r\n    \"ubicacion\": {{ubicacionRegistro}},\r\n    \"oficio\": {{oficioRegistro}},\r\n    \"rol\": 999999\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-28 – Eliminar usuario por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TEST 1: Código HTTP\r\npm.test(\"AUT-API-28 - Código HTTP 204\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\n// TEST 2: Respuesta vacía\r\npm.test(\"La respuesta no contiene datos\", function () {\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});\r\n\r\n// TEST 3: Tiempo de respuesta\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// VERIFICACIÓN POSTERIOR A LA ELIMINACIÓN\r\n\r\nif (pm.response.code === 204) {\r\n\r\n    const usuarioPruebaId = Number(\r\n        pm.collectionVariables.get(\"usuarioPruebaId\")\r\n    );\r\n\r\n    const token = pm.collectionVariables.get(\"token\");\r\n\r\n    // Consultar nuevamente el usuario eliminado\r\n    pm.sendRequest({\r\n        url: pm.variables.replaceIn(pm.request.url.toString()),\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": \"Bearer \" + token\r\n        }\r\n    }, function (error, respuesta) {\r\n\r\n        // TEST 4: Consulta posterior\r\n        pm.test(\"La consulta posterior se ejecutó correctamente\", function () {\r\n            pm.expect(error).to.not.exist;\r\n            pm.expect(respuesta).to.exist;\r\n        });\r\n\r\n        if (error || !respuesta) {\r\n            console.error(\"No se pudo verificar la eliminación\");\r\n            return;\r\n        }\r\n\r\n        // TEST 5: Usuario inexistente\r\n        pm.test(\"El usuario eliminado devuelve HTTP 404\", function () {\r\n            pm.expect(respuesta.code).to.eql(404);\r\n        });\r\n\r\n        // TEST 6: Mensaje de error\r\n        pm.test(\"El mensaje indica que el usuario no existe\", function () {\r\n            pm.expect(respuesta.json().error)\r\n                .to.eql(\"Usuario no encontrado\");\r\n        });\r\n\r\n        // LIMPIEZA AUTOMÁTICA DE VARIABLES\r\n\r\n        if (respuesta.code === 404) {\r\n\r\n            let eliminacionConfirmada = false;\r\n\r\n            try {\r\n                eliminacionConfirmada =\r\n                    respuesta.json().error === \"Usuario no encontrado\";\r\n            } catch (error) {\r\n                console.error(\"Respuesta de verificación inválida\");\r\n            }\r\n\r\n            if (eliminacionConfirmada) {\r\n\r\n                pm.collectionVariables.unset(\"usuarioPruebaId\");\r\n                pm.collectionVariables.unset(\"emailRegistro\");\r\n                pm.collectionVariables.unset(\"dniRegistro\");\r\n\r\n                if (\r\n                    Number(pm.collectionVariables.get(\"usuarioId\")) ===\r\n                    usuarioPruebaId\r\n                ) {\r\n                    pm.collectionVariables.unset(\"usuarioId\");\r\n                }\r\n\r\n                console.log(\"Usuario eliminado correctamente\");\r\n                console.log(\"Variables limpiadas correctamente\");\r\n            }\r\n        }\r\n    });\r\n}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const usuarioPruebaId = Number(\r\n    pm.collectionVariables.get(\"usuarioPruebaId\")\r\n);\r\n\r\nconst usuarioAutenticadoId = Number(\r\n    pm.collectionVariables.get(\"usuarioAutenticadoId\")\r\n);\r\n\r\nconst emailRegistro = pm.collectionVariables.get(\"emailRegistro\");\r\nconst dniRegistro = pm.collectionVariables.get(\"dniRegistro\");\r\nconst token = pm.collectionVariables.get(\"token\");\r\n\r\n// Validar los IDs y las variables\r\nif (\r\n    !Number.isInteger(usuarioPruebaId) ||\r\n    usuarioPruebaId <= 0 ||\r\n    !Number.isInteger(usuarioAutenticadoId) ||\r\n    usuarioAutenticadoId <= 0 ||\r\n    usuarioPruebaId === usuarioAutenticadoId ||\r\n    !emailRegistro ||\r\n    !dniRegistro ||\r\n    !token\r\n) {\r\n    console.error(\"Operación bloqueada: variables inválidas\");\r\n    pm.execution.skipRequest();\r\n} else {\r\n\r\n    // Consultar el usuario antes de eliminarlo\r\n    pm.sendRequest({\r\n        url: pm.variables.replaceIn(pm.request.url.toString()),\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": \"Bearer \" + token\r\n        }\r\n    }, function (error, respuesta) {\r\n\r\n        if (error || respuesta.code !== 200) {\r\n            console.error(\"No se pudo verificar el usuario\");\r\n            pm.execution.skipRequest();\r\n            return;\r\n        }\r\n\r\n        try {\r\n            const usuario = respuesta.json();\r\n\r\n            // Verificar identidad y rol\r\n            if (\r\n                usuario.id !== usuarioPruebaId ||\r\n                usuario.rol !== 11 ||\r\n                usuario.email !== emailRegistro ||\r\n                String(usuario.dni) !== String(dniRegistro)\r\n            ) {\r\n                console.error(\r\n                    \"Operación bloqueada: no es el usuario de prueba\"\r\n                );\r\n                pm.execution.skipRequest();\r\n                return;\r\n            }\r\n\r\n            console.log(\r\n                \"Usuario de prueba verificado correctamente\"\r\n            );\r\n\r\n        } catch (error) {\r\n            console.error(\"Respuesta de verificación inválida\");\r\n            pm.execution.skipRequest();\r\n        }\r\n    });\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{usuarioPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "AUT-API-19 – Obtener listado de roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-19 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene roles registrados\", function () {\r\n    const roles = pm.response.json();\r\n\r\n    pm.expect(roles).to.be.an(\"array\");\r\n    pm.expect(roles.length).to.be.at.least(2);\r\n});\r\n\r\npm.test(\"Los roles tienen los campos requeridos\", function () {\r\n    const roles = pm.response.json();\r\n\r\n    roles.forEach(function (rol) {\r\n        pm.expect(rol).to.have.property(\"id\");\r\n        pm.expect(rol).to.have.property(\"nombre_rol\");\r\n    });\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos de datos correctos\", function () {\r\n    const roles = pm.response.json();\r\n\r\n    roles.forEach(function (rol) {\r\n        pm.expect(rol.id).to.be.a(\"number\");\r\n        pm.expect(rol.id).to.be.above(0);\r\n        pm.expect(rol.nombre_rol).to.be.a(\"string\");\r\n        pm.expect(rol.nombre_rol.trim()).to.not.be.empty;\r\n    });\r\n});\r\n\r\npm.test(\"La respuesta contiene el rol Administrador\", function () {\r\n    const roles = pm.response.json();\r\n\r\n    pm.expect(roles.some(function (rol) {\r\n        return rol.nombre_rol === \"Administrador\";\r\n    })).to.be.true;\r\n});\r\n\r\npm.test(\"La respuesta contiene el rol Estándar\", function () {\r\n    const roles = pm.response.json();\r\n\r\n    pm.expect(roles.some(function (rol) {\r\n        return rol.nombre_rol === \"Estándar\";\r\n    })).to.be.true;\r\n});\r\n\r\npm.test(\"Los ID de los roles no están duplicados\", function () {\r\n    const roles = pm.response.json();\r\n    const ids = roles.map(rol => rol.id);\r\n\r\n    pm.expect(new Set(ids).size).to.eql(ids.length);\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\nif (pm.response.code === 200) {\r\n    const roles = pm.response.json();\r\n\r\n    if (Array.isArray(roles)) {\r\n        const administrador = roles.find(\r\n            rol => rol.nombre_rol === \"Administrador\"\r\n        );\r\n\r\n        const estandar = roles.find(\r\n            rol => rol.nombre_rol === \"Estándar\"\r\n        );\r\n\r\n        if (administrador) {\r\n            pm.collectionVariables.set(\r\n                \"rolAdminId\", administrador.id\r\n            );\r\n        } else {\r\n            pm.collectionVariables.unset(\"rolAdminId\");\r\n        }\r\n\r\n        if (estandar) {\r\n            pm.collectionVariables.set(\r\n                \"rolEstandarId\", estandar.id\r\n            );\r\n\r\n            pm.collectionVariables.set(\r\n                \"rolId\", estandar.id\r\n            );\r\n        } else {\r\n            pm.collectionVariables.unset(\"rolEstandarId\");\r\n            pm.collectionVariables.unset(\"rolId\");\r\n        }\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-20 – Obtener rol por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-20 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un objeto\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"El rol contiene los campos requeridos\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol).to.have.property(\"id\");\r\n    pm.expect(rol).to.have.property(\"nombre_rol\");\r\n});\r\n\r\npm.test(\"Los campos del rol tienen los tipos correctos\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol.id).to.be.a(\"number\");\r\n    pm.expect(rol.id).to.be.above(0);\r\n    pm.expect(rol.nombre_rol).to.be.a(\"string\");\r\n    pm.expect(rol.nombre_rol.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La respuesta contiene el rol solicitado\", function () {\r\n    const rol = pm.response.json();\r\n    const rolId = Number(pm.variables.get(\"rolId\"));\r\n\r\n    pm.expect(rol.id).to.eql(rolId);\r\n});\r\n\r\npm.test(\"El nombre del rol es correcto\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    const rolAdminId = Number(\r\n        pm.collectionVariables.get(\"rolAdminId\")\r\n    );\r\n\r\n    const rolEstandarId = Number(\r\n        pm.collectionVariables.get(\"rolEstandarId\")\r\n    );\r\n\r\n    const nombresEsperados = {\r\n        [rolAdminId]: \"Administrador\",\r\n        [rolEstandarId]: \"Estándar\"\r\n    };\r\n\r\n    pm.expect(rol.nombre_rol).to.eql(nombresEsperados[rol.id]);\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                "{{rolId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-21 – Obtener rol inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-21 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un objeto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje de error es válido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n    pm.expect(respuesta.error.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"El mensaje indica que el rol no existe\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.eql(\"Rol no encontrado\");\r\n});\r\n\r\npm.test(\"La respuesta no contiene datos del rol\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"nombre_rol\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/999999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                "999999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-46 – Crear rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-46 - Código HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"El rol tiene un ID válido\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol.id).to.be.a(\"number\");\r\n    pm.expect(rol.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El nombre del rol se registró correctamente\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(rol.nombre_rol)\r\n        .to.eql(datosEnviados.nombre_rol);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol).to.have.property(\"id\");\r\n    pm.expect(rol).to.have.property(\"nombre_rol\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE rolPruebaId\r\n\r\nif (pm.response.code === 201) {\r\n    const rol = pm.response.json();\r\n\r\n    if (typeof rol.id === \"number\" && rol.id > 0) {\r\n        pm.collectionVariables.set(\"rolPruebaId\", rol.id);\r\n    }\r\n}\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre_rol\": \"Rol Prueba Automatizada\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-47 – Actualizar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-47 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"El rol tiene un ID válido\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol.id).to.be.a(\"number\");\r\n    pm.expect(rol.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El ID del rol actualizado es correcto\", function () {\r\n    const rol = pm.response.json();\r\n    const rolId = Number(pm.collectionVariables.get(\"rolPruebaId\"));\r\n\r\n    pm.expect(rol.id).to.eql(rolId);\r\n});\r\n\r\npm.test(\"El nombre del rol se actualizó correctamente\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(rol.nombre_rol).to.eql(datosEnviados.nombre_rol);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const rol = pm.response.json();\r\n\r\n    pm.expect(rol).to.have.property(\"id\");\r\n    pm.expect(rol).to.have.property(\"nombre_rol\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre_rol\": \"Rol Prueba Actualizado\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                "{{rolPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-48 – Eliminar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-48 - Código HTTP 204\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"La respuesta no contiene contenido\", function () {\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});\r\n\r\npm.test(\"La respuesta no contiene un JSON\", function () {\r\n    pm.expect(pm.response.text()).to.eql(\"\");\r\n});\r\n\r\npm.test(\"El método utilizado es DELETE\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"DELETE\");\r\n});\r\n\r\npm.test(\"Se utilizó un ID válido para eliminar\", function () {\r\n    const rolId = Number(\r\n        pm.collectionVariables.get(\"rolPruebaId\")\r\n    );\r\n\r\n    pm.expect(rolId).to.be.a(\"number\");\r\n    pm.expect(rolId).to.be.above(0);\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ELIMINAR VARIABLE DEL ROL DE PRUEBA\r\n\r\nif (pm.response.code === 204) {\r\n    pm.collectionVariables.unset(\"rolPruebaId\");\r\n}\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{rolPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                "{{rolPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Oficios",
+      "item": [
+        {
+          "name": "AUT-API-02 - Obtener oficios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-02 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene oficios registrados\", function () {\r\n    const oficios = pm.response.json();\r\n\r\n    pm.expect(oficios).to.be.an(\"array\");\r\n    pm.expect(oficios.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"Los oficios tienen los campos requeridos\", function () {\r\n    const oficios = pm.response.json();\r\n\r\n    oficios.forEach(function (oficio) {\r\n        pm.expect(oficio.id).to.be.a(\"number\");\r\n        pm.expect(oficio.nombre_oficio).to.be.a(\"string\");\r\n        pm.expect(oficio.icono).to.be.a(\"string\");\r\n    });\r\n});\r\n\r\npm.test(\"La respuesta contiene el oficio Electricista\", function () {\r\n    const oficios = pm.response.json();\r\n\r\n    pm.expect(oficios.some(function (oficio) {\r\n        return oficio.nombre_oficio === \"Electricista\";\r\n    })).to.be.true;\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE oficioId\r\n\r\nif (pm.response.code === 200) {\r\n    const oficios = pm.response.json();\r\n\r\n    if (Array.isArray(oficios) && oficios.length > 0) {\r\n\r\n        const oficioIdGuardado = Number(\r\n            pm.collectionVariables.get(\"oficioId\")\r\n        );\r\n\r\n        const oficioExiste = oficios.some(function (oficio) {\r\n            return oficio.id === oficioIdGuardado;\r\n        });\r\n\r\n        // Actualizar si la variable está vacía o el ID no existe\r\n        if (!oficioExiste) {\r\n            pm.collectionVariables.set(\"oficioId\", oficios[0].id);\r\n        }\r\n    }\r\n}\r\n\r\npm.test(\"El oficioId se encuentra actualizado\", function () {\r\n    const oficios = pm.response.json();\r\n\r\n    const oficioId = Number(\r\n        pm.collectionVariables.get(\"oficioId\")\r\n    );\r\n\r\n    pm.expect(oficios.some(function (oficio) {\r\n        return oficio.id === oficioId;\r\n    })).to.be.true;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/oficios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oficios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-22 – Obtener oficio por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\r\npm.test(\"AUT-API-22 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"El oficio solicitado tiene el ID correcto\", function () {\r\n    const oficio = pm.response.json();\r\n    pm.expect(oficio.id).to.eql(19);\r\n});\r\n\r\npm.test(\"El oficio contiene los campos requeridos\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio).to.have.property(\"id\");\r\n    pm.expect(oficio).to.have.property(\"nombre_oficio\");\r\n});\r\n\r\npm.test(\"Los campos del oficio tienen los tipos correctos\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio.id).to.be.a(\"number\");\r\n    pm.expect(oficio.nombre_oficio).to.be.a(\"string\");\r\n    pm.expect(oficio.nombre_oficio.length).to.be.above(0);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/oficios/19/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oficios",
+                "19",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-04 - Oficio inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\r\npm.test(\"AUT-API-04 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje de error es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.error).to.eql(\"Oficio no encontrado\");\r\n});\r\n\r\npm.test(\"El campo error es de tipo texto\", function () {\r\n    const respuesta = pm.response.json();\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/oficios/999999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oficios",
+                "999999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-49 – Crear oficio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-49 - Código HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"El oficio tiene un ID válido\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio.id).to.be.a(\"number\");\r\n    pm.expect(oficio.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El nombre del oficio se registró correctamente\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(oficio.nombre_oficio)\r\n        .to.eql(datosEnviados.nombre_oficio);\r\n});\r\n\r\npm.test(\"El icono del oficio se registró correctamente\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(oficio.icono).to.eql(datosEnviados.icono);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio).to.have.property(\"id\");\r\n    pm.expect(oficio).to.have.property(\"nombre_oficio\");\r\n    pm.expect(oficio).to.have.property(\"icono\");\r\n});\r\n\r\npm.test(\"El nombre del oficio no está vacío\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio.nombre_oficio).to.be.a(\"string\");\r\n    pm.expect(oficio.nombre_oficio.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"El icono del oficio no está vacío\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio.icono).to.be.a(\"string\");\r\n    pm.expect(oficio.icono.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE oficioPruebaId\r\n\r\nif (pm.response.code === 201) {\r\n    const oficio = pm.response.json();\r\n\r\n    if (\r\n        typeof oficio.id === \"number\" &&\r\n        oficio.id > 0\r\n    ) {\r\n        pm.collectionVariables.set(\"oficioPruebaId\", oficio.id);\r\n    }\r\n}\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre_oficio\": \"Oficio Prueba Automatizada\",\r\n    \"icono\": \"🛠\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/oficios/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oficios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-50 – Actualizar oficio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-50 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio).to.have.property(\"id\");\r\n    pm.expect(oficio).to.have.property(\"nombre_oficio\");\r\n    pm.expect(oficio).to.have.property(\"icono\");\r\n});\r\n\r\npm.test(\"El ID del oficio es correcto\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    const idEsperado = Number(\r\n        pm.collectionVariables.get(\"oficioPruebaId\")\r\n    );\r\n\r\n    pm.expect(oficio.id).to.eql(idEsperado);\r\n});\r\n\r\npm.test(\"El nombre del oficio se actualizó correctamente\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(oficio.nombre_oficio)\r\n        .to.eql(datosEnviados.nombre_oficio);\r\n});\r\n\r\npm.test(\"El icono del oficio se actualizó correctamente\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(oficio.icono).to.eql(datosEnviados.icono);\r\n});\r\n\r\npm.test(\"El nombre del oficio no está vacío\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio.nombre_oficio).to.be.a(\"string\");\r\n    pm.expect(oficio.nombre_oficio.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"El icono del oficio no está vacío\", function () {\r\n    const oficio = pm.response.json();\r\n\r\n    pm.expect(oficio.icono).to.be.a(\"string\");\r\n    pm.expect(oficio.icono.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre_oficio\": \"Oficio Prueba Actualizado\",\r\n    \"icono\": \"🔧\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/oficios/{{oficioPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oficios",
+                "{{oficioPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-51 – Eliminar oficio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-51 - Código HTTP 204\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"La respuesta no contiene contenido\", function () {\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});\r\n\r\npm.test(\"El oficio de prueba tenía un ID válido\", function () {\r\n    const id = Number(\r\n        pm.collectionVariables.get(\"oficioPruebaId\")\r\n    );\r\n\r\n    pm.expect(id).to.be.a(\"number\");\r\n    pm.expect(Number.isInteger(id)).to.be.true;\r\n    pm.expect(id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El método utilizado es DELETE\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"DELETE\");\r\n});\r\n\r\npm.test(\"La URL corresponde al oficio de prueba\", function () {\r\n    const id = pm.collectionVariables.get(\"oficioPruebaId\");\r\n\r\n    const url = pm.variables.replaceIn(pm.request.url.toString());\r\n\r\n    pm.expect(url).to.include(\"/api/oficios/\" + id + \"/\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// Limpiar la variable únicamente si la eliminación fue exitosa.\r\nif (pm.response.code === 204) {\r\n    pm.collectionVariables.unset(\"oficioPruebaId\");\r\n}\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/oficios/{{oficioPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oficios",
+                "{{oficioPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ubicaciones",
+      "item": [
+        {
+          "name": "AUT-API-01 - Obtener ubicaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-01 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene ubicaciones registradas\", function () {\r\n    const ubicaciones = pm.response.json();\r\n\r\n    pm.expect(ubicaciones).to.be.an(\"array\");\r\n    pm.expect(ubicaciones.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"Las ubicaciones contienen los campos requeridos\", function () {\r\n    const ubicaciones = pm.response.json();\r\n\r\n    ubicaciones.forEach(function (ubicacion) {\r\n        pm.expect(ubicacion).to.have.property(\"id\");\r\n        pm.expect(ubicacion).to.have.property(\"ciudad\");\r\n        pm.expect(ubicacion).to.have.property(\"provincia\");\r\n    });\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    const ubicaciones = pm.response.json();\r\n\r\n    ubicaciones.forEach(function (ubicacion) {\r\n        pm.expect(ubicacion.id).to.be.a(\"number\");\r\n        pm.expect(ubicacion.id).to.be.above(0);\r\n        pm.expect(ubicacion.ciudad).to.be.a(\"string\");\r\n        pm.expect(ubicacion.provincia).to.be.a(\"string\");\r\n    });\r\n});\r\n\r\npm.test(\"La respuesta contiene la ciudad de Córdoba\", function () {\r\n    const ubicaciones = pm.response.json();\r\n\r\n    const cordoba = ubicaciones.find(\r\n        ubicacion => ubicacion.ciudad === \"Córdoba\"\r\n    );\r\n\r\n    pm.expect(cordoba).to.exist;\r\n    pm.expect(cordoba.provincia).to.eql(\"Córdoba\");\r\n});\r\n\r\npm.test(\"El ubicacionId se encuentra actualizado\", function () {\r\n    const ubicaciones = pm.response.json();\r\n\r\n    pm.expect(ubicaciones).to.be.an(\"array\");\r\n    pm.expect(ubicaciones.length).to.be.above(0);\r\n\r\n    const ubicacionIdGuardado = Number(\r\n        pm.collectionVariables.get(\"ubicacionId\")\r\n    );\r\n\r\n    const ubicacionExiste = ubicaciones.some(function (ubicacion) {\r\n        return ubicacion.id === ubicacionIdGuardado;\r\n    });\r\n\r\n    // Actualizar el ID si está vacío o ya no existe\r\n    if (pm.response.code === 200 && !ubicacionExiste) {\r\n        pm.collectionVariables.set(\r\n            \"ubicacionId\", ubicaciones[0].id\r\n        );\r\n    }\r\n\r\n    // Comprobar que el ID actualizado exista\r\n    const ubicacionId = Number(\r\n        pm.collectionVariables.get(\"ubicacionId\")\r\n    );\r\n\r\n    pm.expect(ubicaciones.some(function (ubicacion) {\r\n        return ubicacion.id === ubicacionId;\r\n    })).to.be.true;\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ubicaciones/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ubicaciones",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-23 – Obtener ubicación por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-23 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La ubicación tiene un ID válido\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.id).to.be.a(\"number\");\r\n    pm.expect(ubicacion.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"La ubicación solicitada tiene el ID correcto\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    const ubicacionId = Number(\r\n        pm.variables.get(\"ubicacionId\")\r\n    );\r\n\r\n    pm.expect(ubicacion.id).to.eql(ubicacionId);\r\n});\r\n\r\npm.test(\"La ubicación contiene los campos requeridos\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion).to.have.property(\"id\");\r\n    pm.expect(ubicacion).to.have.property(\"ciudad\");\r\n    pm.expect(ubicacion).to.have.property(\"provincia\");\r\n});\r\n\r\npm.test(\"Los campos de la ubicación tienen los tipos correctos\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.id).to.be.a(\"number\");\r\n    pm.expect(ubicacion.ciudad).to.be.a(\"string\");\r\n    pm.expect(ubicacion.provincia).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"La ciudad no está vacía\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.ciudad.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La provincia no está vacía\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.provincia.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ubicaciones/{{ubicacionId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ubicaciones",
+                "{{ubicacionId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-03 - Ubicación inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-03 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje de error es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error)\r\n        .to.eql(\"Ubicación no encontrada\");\r\n});\r\n\r\npm.test(\"El campo error es de tipo texto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ubicaciones/999999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ubicaciones",
+                "999999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-52 – Crear ubicación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-52 - Código HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"La respuesta tiene formato JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(\r\n        pm.response.headers.get(\"Content-Type\")\r\n    ).to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La ubicación tiene un ID válido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.id).to.be.a(\"number\");\r\n    pm.expect(Number.isInteger(respuesta.id)).to.be.true;\r\n    pm.expect(respuesta.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"La ciudad se registró correctamente\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(respuesta.ciudad).to.eql(datosEnviados.ciudad);\r\n});\r\n\r\npm.test(\"La provincia se registró correctamente\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(respuesta.provincia).to.eql(datosEnviados.provincia);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.all.keys(\r\n        \"id\",\r\n        \"ciudad\",\r\n        \"provincia\"\r\n    );\r\n});\r\n\r\npm.test(\"La ciudad no está vacía\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.ciudad).to.be.a(\"string\");\r\n    pm.expect(respuesta.ciudad.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La provincia no está vacía\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.provincia).to.be.a(\"string\");\r\n    pm.expect(respuesta.provincia.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE ubicacionPruebaId\r\n\r\nif (pm.response.code === 201) {\r\n    const respuesta = pm.response.json();\r\n\r\n    if (\r\n        Number.isInteger(respuesta.id) &&\r\n        respuesta.id > 0\r\n    ) {\r\n        pm.collectionVariables.set(\r\n            \"ubicacionPruebaId\",\r\n            respuesta.id\r\n        );\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ciudad\": \"Ciudad Prueba Automatizada\",\r\n    \"provincia\": \"Córdoba\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ubicaciones/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ubicaciones",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-53 – Actualizar ubicación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-53 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(\r\n        pm.response.headers.get(\"Content-Type\")\r\n    ).to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La ubicación tiene un ID válido\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.id).to.be.a(\"number\");\r\n    pm.expect(Number.isInteger(ubicacion.id)).to.be.true;\r\n    pm.expect(ubicacion.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El ID coincide con ubicacionPruebaId\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    const idEsperado = Number(\r\n        pm.collectionVariables.get(\"ubicacionPruebaId\")\r\n    );\r\n\r\n    pm.expect(ubicacion.id).to.eql(idEsperado);\r\n});\r\n\r\npm.test(\"La ciudad se actualizó correctamente\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(ubicacion.ciudad).to.eql(datosEnviados.ciudad);\r\n});\r\n\r\npm.test(\"La provincia se actualizó correctamente\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(ubicacion.provincia).to.eql(datosEnviados.provincia);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion).to.have.property(\"id\");\r\n    pm.expect(ubicacion).to.have.property(\"ciudad\");\r\n    pm.expect(ubicacion).to.have.property(\"provincia\");\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.id).to.be.a(\"number\");\r\n    pm.expect(ubicacion.ciudad).to.be.a(\"string\");\r\n    pm.expect(ubicacion.provincia).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"La ciudad no está vacía\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.ciudad.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La provincia no está vacía\", function () {\r\n    const ubicacion = pm.response.json();\r\n\r\n    pm.expect(ubicacion.provincia.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"El método utilizado es PUT\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"PUT\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ciudad\": \"Ciudad Prueba Actualizada\",\r\n    \"provincia\": \"Córdoba\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ubicaciones/{{ubicacionPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ubicaciones",
+                "{{ubicacionPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-54 – Eliminar ubicación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-54 - Código HTTP 204\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"La respuesta no contiene contenido\", function () {\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});\r\n\r\npm.test(\"La respuesta no contiene JSON\", function () {\r\n    pm.expect(pm.response.text()).to.eql(\"\");\r\n});\r\n\r\npm.test(\"El método utilizado es DELETE\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"DELETE\");\r\n});\r\n\r\npm.test(\"El ID de la ubicación es válido\", function () {\r\n    const ubicacionId = Number(\r\n        pm.collectionVariables.get(\"ubicacionPruebaId\")\r\n    );\r\n\r\n    pm.expect(Number.isInteger(ubicacionId)).to.be.true;\r\n    pm.expect(ubicacionId).to.be.above(0);\r\n});\r\n\r\npm.test(\"La URL corresponde a la ubicación de prueba\", function () {\r\n    const ubicacionId = pm.collectionVariables.get(\r\n        \"ubicacionPruebaId\"\r\n    );\r\n\r\n    const url = pm.variables.replaceIn(\r\n        pm.request.url.toString()\r\n    );\r\n\r\n    pm.expect(url).to.include(\r\n        \"/api/ubicaciones/\" + ubicacionId + \"/\"\r\n    );\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// Eliminar la variable cuando la operación sea exitosa.\r\nif (pm.response.code === 204) {\r\n    pm.collectionVariables.unset(\"ubicacionPruebaId\");\r\n}\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ubicaciones/{{ubicacionPruebaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ubicaciones",
+                "{{ubicacionPruebaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profesionales",
+      "item": [
+        {
+          "name": "AUT-API-35 – Obtener listado de profesionales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-35 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un listado de profesionales\", function () {\r\n    const profesionales = pm.response.json();\r\n\r\n    pm.expect(profesionales).to.be.an(\"array\");\r\n    pm.expect(profesionales.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"Los profesionales contienen los campos requeridos\", function () {\r\n    const profesionales = pm.response.json();\r\n\r\n    profesionales.forEach(function (profesional) {\r\n        pm.expect(profesional).to.have.property(\"id\");\r\n        pm.expect(profesional).to.have.property(\"nombre\");\r\n        pm.expect(profesional).to.have.property(\"email\");\r\n        pm.expect(profesional).to.have.property(\"rol\");\r\n        pm.expect(profesional).to.have.property(\"oficio\");\r\n        pm.expect(profesional).to.have.property(\"ubicacion\");\r\n    });\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    const profesionales = pm.response.json();\r\n\r\n    profesionales.forEach(function (profesional) {\r\n        pm.expect(profesional.id).to.be.a(\"number\");\r\n        pm.expect(profesional.nombre).to.be.a(\"string\");\r\n        pm.expect(profesional.email).to.be.a(\"string\");\r\n        pm.expect(profesional.rol).to.be.a(\"number\");\r\n        pm.expect(profesional.oficio).to.be.a(\"number\");\r\n        pm.expect(profesional.ubicacion).to.be.a(\"number\");\r\n    });\r\n});\r\n\r\npm.test(\"Los profesionales tienen identificadores válidos\", function () {\r\n    const profesionales = pm.response.json();\r\n\r\n    profesionales.forEach(function (profesional) {\r\n        pm.expect(profesional.id).to.be.above(0);\r\n        pm.expect(profesional.oficio).to.be.above(0);\r\n        pm.expect(profesional.ubicacion).to.be.above(0);\r\n    });\r\n});\r\n\r\npm.test(\"Todos los profesionales tienen el rol Estándar\", function () {\r\n    const profesionales = pm.response.json();\r\n    const rolEstandarId = Number(\r\n        pm.collectionVariables.get(\"rolEstandarId\")\r\n    );\r\n\r\n    pm.expect(rolEstandarId).to.be.above(0);\r\n\r\n    profesionales.forEach(function (profesional) {\r\n        pm.expect(profesional.rol).to.eql(rolEstandarId);\r\n    });\r\n});\r\n\r\npm.test(\"No se exponen datos sensibles en la respuesta\", function () {\r\n    const profesionales = pm.response.json();\r\n\r\n    profesionales.forEach(function (profesional) {\r\n        pm.expect(profesional).to.not.have.property(\"contrasena\");\r\n        pm.expect(profesional).to.not.have.property(\"password\");\r\n        pm.expect(profesional).to.not.have.property(\"dni\");\r\n    });\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 800 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(800);\r\n});\r\n\r\n\r\n// ACTUALIZAR AUTOMÁTICAMENTE profesionalId\r\n\r\npm.collectionVariables.unset(\"profesionalId\");\r\n\r\nif (pm.response.code === 200) {\r\n    const profesionales = pm.response.json();\r\n\r\n    if (Array.isArray(profesionales) && profesionales.length > 0) {\r\n\r\n        const profesional = profesionales.find(function (p) {\r\n            return Number.isInteger(p.id) && p.id > 0;\r\n        });\r\n\r\n        if (profesional) {\r\n            pm.collectionVariables.set(\r\n                \"profesionalId\",\r\n                profesional.id\r\n            );\r\n\r\n            console.log(\"profesionalId actualizado:\", profesional.id);\r\n        }\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profesionales/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profesionales",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-36 – Obtener profesional por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-36 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un objeto profesional\", function () {\r\n    const profesional = pm.response.json();\r\n\r\n    pm.expect(profesional).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"El profesional contiene los campos requeridos\", function () {\r\n    const profesional = pm.response.json();\r\n\r\n    pm.expect(profesional).to.have.property(\"id\");\r\n    pm.expect(profesional).to.have.property(\"nombre\");\r\n    pm.expect(profesional).to.have.property(\"email\");\r\n    pm.expect(profesional).to.have.property(\"rol\");\r\n    pm.expect(profesional).to.have.property(\"oficio\");\r\n    pm.expect(profesional).to.have.property(\"ubicacion\");\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    const profesional = pm.response.json();\r\n\r\n    pm.expect(profesional.id).to.be.a(\"number\");\r\n    pm.expect(profesional.nombre).to.be.a(\"string\");\r\n    pm.expect(profesional.email).to.be.a(\"string\");\r\n    pm.expect(profesional.rol).to.be.a(\"number\");\r\n    pm.expect(profesional.oficio).to.be.a(\"number\");\r\n    pm.expect(profesional.ubicacion).to.be.a(\"number\");\r\n});\r\n\r\npm.test(\"El ID coincide con el profesional solicitado\", function () {\r\n    const profesional = pm.response.json();\r\n    const profesionalId = Number(\r\n        pm.collectionVariables.get(\"profesionalId\")\r\n    );\r\n\r\n    pm.expect(profesionalId).to.be.above(0);\r\n    pm.expect(profesional.id).to.eql(profesionalId);\r\n});\r\n\r\npm.test(\"El profesional tiene identificadores válidos\", function () {\r\n    const profesional = pm.response.json();\r\n\r\n    pm.expect(profesional.id).to.be.above(0);\r\n    pm.expect(profesional.oficio).to.be.above(0);\r\n    pm.expect(profesional.ubicacion).to.be.above(0);\r\n});\r\n\r\npm.test(\"El profesional tiene el rol Estándar\", function () {\r\n    const profesional = pm.response.json();\r\n    const rolEstandarId = Number(\r\n        pm.collectionVariables.get(\"rolEstandarId\")\r\n    );\r\n\r\n    pm.expect(rolEstandarId).to.be.above(0);\r\n    pm.expect(profesional.rol).to.eql(rolEstandarId);\r\n});\r\n\r\npm.test(\"No se exponen datos sensibles en la respuesta\", function () {\r\n    const profesional = pm.response.json();\r\n\r\n    pm.expect(profesional).to.not.have.property(\"contrasena\");\r\n    pm.expect(profesional).to.not.have.property(\"password\");\r\n    pm.expect(profesional).to.not.have.property(\"dni\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 800 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(800);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profesionales/{{profesionalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profesionales",
+                "{{profesionalId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-37 – Profesional inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-37 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un objeto de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.be.an(\"object\");\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje de error es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error)\r\n        .to.eql(\"Profesional no encontrado\");\r\n});\r\n\r\npm.test(\"El mensaje de error es de tipo string\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"No se devuelven datos de un profesional\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"nombre\");\r\n    pm.expect(respuesta).to.not.have.property(\"email\");\r\n    pm.expect(respuesta).to.not.have.property(\"rol\");\r\n    pm.expect(respuesta).to.not.have.property(\"oficio\");\r\n    pm.expect(respuesta).to.not.have.property(\"ubicacion\");\r\n});\r\n\r\npm.test(\"No se exponen datos sensibles en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n    pm.expect(respuesta).to.not.have.property(\"password\");\r\n    pm.expect(respuesta).to.not.have.property(\"dni\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 800 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(800);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profesionales/999999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profesionales",
+                "999999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Autenticación Estandar",
+      "item": [
+        {
+          "name": "AUT-API-56 - Inicio de sesión exitoso (Estandar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-56 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"El inicio de sesión fue exitoso\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.mensaje).to.eql(\"Login exitoso\");\r\n});\r\n\r\npm.test(\"La respuesta contiene datos válidos del usuario\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.id).to.be.a(\"number\");\r\n    pm.expect(respuesta.id).to.be.above(0);\r\n    pm.expect(respuesta.nombre).to.be.a(\"string\");\r\n    pm.expect(respuesta.nombre).to.not.be.empty;\r\n});\r\n\r\npm.test(\"El usuario tiene el rol Estándar\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.id_rol).to.eql(11);\r\n    pm.expect(respuesta.rol).to.eql(\"Estándar\");\r\n});\r\n\r\npm.test(\"Se recibió un token JWT\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.access).to.be.a(\"string\");\r\n    pm.expect(respuesta.access.split(\".\")).to.have.lengthOf(3);\r\n});\r\n\r\npm.test(\"La contraseña no aparece en la respuesta\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"contrasena\");\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\n// Limpiar las variables de la sesión anterior\r\npm.collectionVariables.unset(\"token\");\r\npm.collectionVariables.unset(\"usuarioAutenticadoId\");\r\npm.collectionVariables.unset(\"profesionalId\");\r\n\r\nif (pm.response.code === 200) {\r\n    const respuesta = pm.response.json();\r\n\r\n    if (\r\n        respuesta.mensaje === \"Login exitoso\" &&\r\n        respuesta.rol === \"Estándar\" &&\r\n        respuesta.id_rol === 11 &&\r\n        typeof respuesta.access === \"string\" &&\r\n        respuesta.access.split(\".\").length === 3 &&\r\n        typeof respuesta.id === \"number\" &&\r\n        respuesta.id > 0\r\n    ) {\r\n        // Actualizar token JWT\r\n        pm.collectionVariables.set(\"token\", respuesta.access);\r\n\r\n        // Guardar ID del usuario autenticado\r\n        pm.collectionVariables.set(\"usuarioAutenticadoId\", respuesta.id);\r\n\r\n        // Guardar ID del profesional\r\n        pm.collectionVariables.set(\"profesionalId\", respuesta.id);\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{emailEstandar}}\",\r\n    \"contrasena\": \"{{passwordEstandar}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Contacto",
+      "item": [
+        {
+          "name": "AUT-API-30 - Enviar mensaje de contacto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-30 - Código HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"El contacto tiene un ID válido\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    pm.expect(contacto.id).to.be.a(\"number\");\r\n    pm.expect(Number.isInteger(contacto.id)).to.be.true;\r\n    pm.expect(contacto.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos obligatorios\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    pm.expect(contacto).to.have.property(\"id\");\r\n    pm.expect(contacto).to.have.property(\"asunto\");\r\n    pm.expect(contacto).to.have.property(\"mensaje\");\r\n    pm.expect(contacto).to.have.property(\"fecha\");\r\n    pm.expect(contacto).to.have.property(\"usuario\");\r\n});\r\n\r\npm.test(\"El asunto se registró correctamente\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(contacto.asunto).to.eql(datosEnviados.asunto);\r\n});\r\n\r\npm.test(\"El mensaje se registró correctamente\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(contacto.mensaje).to.eql(datosEnviados.mensaje);\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    pm.expect(contacto.id).to.be.a(\"number\");\r\n    pm.expect(contacto.asunto).to.be.a(\"string\");\r\n    pm.expect(contacto.mensaje).to.be.a(\"string\");\r\n    pm.expect(contacto.fecha).to.be.a(\"string\");\r\n    pm.expect(contacto.usuario).to.be.a(\"number\");\r\n});\r\n\r\npm.test(\"El asunto y el mensaje no están vacíos\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    pm.expect(contacto.asunto.trim()).to.not.be.empty;\r\n    pm.expect(contacto.mensaje.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La respuesta contiene una fecha válida\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    pm.expect(contacto.fecha).to.be.a(\"string\");\r\n    pm.expect(Date.parse(contacto.fecha)).to.not.be.NaN;\r\n});\r\n\r\npm.test(\"El contacto está asociado a un usuario válido\", function () {\r\n    const contacto = pm.response.json();\r\n\r\n    pm.expect(contacto.usuario).to.be.a(\"number\");\r\n    pm.expect(Number.isInteger(contacto.usuario)).to.be.true;\r\n    pm.expect(contacto.usuario).to.be.above(0);\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE contactoId\r\n\r\nif (pm.response.code === 201) {\r\n    const contacto = pm.response.json();\r\n\r\n    if (\r\n        Number.isInteger(contacto.id) &&\r\n        contacto.id > 0\r\n    ) {\r\n        pm.collectionVariables.set(\"contactoId\", contacto.id);\r\n    }\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"asunto\": \"Consulta general\",\r\n    \"mensaje\": \"Mensaje de prueba automatizada desde Postman.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contactos/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contactos",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-31 – Enviar consulta sin asunto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-31 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"asunto\");\r\n});\r\n\r\npm.test(\"El campo asunto contiene un array de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.asunto)\r\n        .to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"El mensaje de error es de tipo texto y no está vacío\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.asunto[0]).to.be.a(\"string\");\r\n    pm.expect(respuesta.asunto[0].trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La solicitud no contiene el campo asunto\", function () {\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(datosEnviados).to.not.have.property(\"asunto\");\r\n});\r\n\r\npm.test(\"La respuesta no contiene un ID de contacto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"mensaje\": \"Mensaje de prueba sin asunto.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contactos/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contactos",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-32 – Enviar consulta sin mensaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-32 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(\r\n        pm.response.headers.get(\"Content-Type\")\r\n    ).to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un error para mensaje\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"mensaje\");\r\n});\r\n\r\npm.test(\"El campo mensaje contiene un arreglo de errores\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.mensaje)\r\n        .to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"El mensaje de error es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.mensaje[0])\r\n        .to.eql(\"This field is required.\");\r\n});\r\n\r\npm.test(\"Los mensajes de error son de tipo texto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    respuesta.mensaje.forEach(function (error) {\r\n        pm.expect(error).to.be.a(\"string\");\r\n    });\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"El Body enviado no contiene el campo mensaje\", function () {\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(datosEnviados).to.not.have.property(\"mensaje\");\r\n});\r\n\r\npm.test(\"El Body contiene un asunto válido\", function () {\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(datosEnviados.asunto).to.eql(\"Consulta general\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"asunto\": \"Consulta general\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contactos/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contactos",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-33 – Enviar consulta con campos vacíos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-33 - Código HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(\r\n        pm.response.headers.get(\"Content-Type\")\r\n    ).to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"asunto\");\r\n    pm.expect(respuesta).to.have.property(\"mensaje\");\r\n});\r\n\r\npm.test(\"El campo asunto contiene errores de validación\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.asunto)\r\n        .to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"El campo mensaje contiene errores de validación\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.mensaje)\r\n        .to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"El mensaje de error del asunto es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.asunto[0])\r\n        .to.eql('\"\" is not a valid choice.');\r\n});\r\n\r\npm.test(\"El mensaje de error del mensaje es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.mensaje[0])\r\n        .to.eql(\"This field may not be blank.\");\r\n});\r\n\r\npm.test(\"Los mensajes de error son de tipo texto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    respuesta.asunto.forEach(function (error) {\r\n        pm.expect(error).to.be.a(\"string\");\r\n    });\r\n\r\n    respuesta.mensaje.forEach(function (error) {\r\n        pm.expect(error).to.be.a(\"string\");\r\n    });\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"El asunto enviado está vacío\", function () {\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(datosEnviados.asunto).to.eql(\"\");\r\n});\r\n\r\npm.test(\"El mensaje enviado está vacío\", function () {\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(datosEnviados.mensaje).to.eql(\"\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"asunto\": \"\",\r\n    \"mensaje\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contactos/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contactos",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-34 – Enviar consulta sin token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const respuesta = pm.response.json();\r\n\r\npm.test(\"AUT-API-34 - Código HTTP 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n    pm.expect(respuesta).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un error de autenticación\", function () {\r\n    pm.expect(respuesta).to.have.property(\"detail\");\r\n});\r\n\r\npm.test(\"El mensaje de error es correcto\", function () {\r\n    pm.expect(respuesta.detail).to.eql(\r\n        \"Authentication credentials were not provided.\"\r\n    );\r\n});\r\n\r\npm.test(\"El campo detail es de tipo texto\", function () {\r\n    pm.expect(respuesta.detail).to.be.a(\"string\");\r\n    pm.expect(respuesta.detail).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La respuesta no contiene un ID de contacto\", function () {\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"asunto\": \"Consulta general\",\r\n    \"mensaje\": \"Mensaje de prueba sin autenticación.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contactos/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contactos",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Experiencias Laborales",
+      "item": [
+        {
+          "name": "AUT-API-38 – Obtener listado de experiencias laborales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-38 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\nconst experiencias = pm.response.json();\r\n\r\npm.test(\"La respuesta contiene un listado de experiencias laborales\", function () {\r\n    pm.expect(experiencias).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Las experiencias contienen objetos válidos\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia).to.be.an(\"object\");\r\n    });\r\n});\r\n\r\npm.test(\"Las experiencias contienen los campos requeridos\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia).to.include.all.keys(\r\n            \"id\",\r\n            \"usuario\",\r\n            \"puesto\",\r\n            \"empresa\",\r\n            \"anio_inicio\",\r\n            \"anio_fin\",\r\n            \"descripcion\"\r\n        );\r\n    });\r\n});\r\n\r\npm.test(\"Las experiencias tienen un ID válido\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(Number.isInteger(experiencia.id)).to.be.true;\r\n        pm.expect(experiencia.id).to.be.above(0);\r\n    });\r\n});\r\n\r\npm.test(\"Las experiencias están asociadas a usuarios válidos\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(Number.isInteger(experiencia.usuario)).to.be.true;\r\n        pm.expect(experiencia.usuario).to.be.above(0);\r\n    });\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia.puesto).to.be.a(\"string\");\r\n        pm.expect(experiencia.empresa).to.be.a(\"string\");\r\n        pm.expect(experiencia.descripcion).to.be.a(\"string\");\r\n        pm.expect(Number.isInteger(experiencia.anio_inicio)).to.be.true;\r\n    });\r\n});\r\n\r\npm.test(\"El año de finalización es válido u opcional\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(\r\n            experiencia.anio_fin === null ||\r\n            Number.isInteger(experiencia.anio_fin)\r\n        ).to.be.true;\r\n    });\r\n});\r\n\r\npm.test(\"Las contraseñas no se exponen en la respuesta\", function () {\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia).to.not.have.property(\"contrasena\");\r\n        pm.expect(experiencia).to.not.have.property(\"password\");\r\n    });\r\n});\r\n\r\npm.test(\"El método utilizado es GET\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"GET\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias-laborales/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias-laborales",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-41 – Registrar experiencia laboral",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-41 - Código HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\nconst experiencia = pm.response.json();\r\n\r\nconst datosEnviados = JSON.parse(\r\n    pm.variables.replaceIn(pm.request.body.raw)\r\n);\r\n\r\npm.test(\"La experiencia laboral tiene un ID válido\", function () {\r\n    pm.expect(Number.isInteger(experiencia.id)).to.be.true;\r\n    pm.expect(experiencia.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos requeridos\", function () {\r\n    pm.expect(experiencia).to.include.all.keys(\r\n        \"id\",\r\n        \"usuario\",\r\n        \"puesto\",\r\n        \"empresa\",\r\n        \"anio_inicio\",\r\n        \"anio_fin\",\r\n        \"descripcion\"\r\n    );\r\n});\r\n\r\npm.test(\"Los datos se registraron correctamente\", function () {\r\n    pm.expect(experiencia.puesto).to.eql(datosEnviados.puesto);\r\n    pm.expect(experiencia.empresa).to.eql(datosEnviados.empresa);\r\n    pm.expect(experiencia.anio_inicio).to.eql(datosEnviados.anio_inicio);\r\n    pm.expect(experiencia.anio_fin).to.eql(datosEnviados.anio_fin ?? null);\r\n    pm.expect(experiencia.descripcion).to.eql(datosEnviados.descripcion);\r\n});\r\n\r\npm.test(\"Los campos tienen los tipos correctos\", function () {\r\n    pm.expect(experiencia.puesto).to.be.a(\"string\");\r\n    pm.expect(experiencia.empresa).to.be.a(\"string\");\r\n    pm.expect(Number.isInteger(experiencia.anio_inicio)).to.be.true;\r\n    pm.expect(experiencia.descripcion).to.be.a(\"string\");\r\n\r\n    pm.expect(\r\n        experiencia.anio_fin === null ||\r\n        Number.isInteger(experiencia.anio_fin)\r\n    ).to.be.true;\r\n});\r\n\r\npm.test(\"La descripción no está vacía\", function () {\r\n    pm.expect(experiencia.descripcion.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"La descripción no supera los 500 caracteres\", function () {\r\n    pm.expect(experiencia.descripcion.length).to.be.at.most(500);\r\n});\r\n\r\npm.test(\"El año de finalización es válido u opcional\", function () {\r\n    if (experiencia.anio_fin !== null) {\r\n        pm.expect(experiencia.anio_fin)\r\n            .to.be.at.least(experiencia.anio_inicio);\r\n    }\r\n});\r\n\r\npm.test(\"La experiencia está asociada a un usuario válido\", function () {\r\n    pm.expect(Number.isInteger(experiencia.usuario)).to.be.true;\r\n    pm.expect(experiencia.usuario).to.be.above(0);\r\n});\r\n\r\npm.test(\"La contraseña no aparece en la respuesta\", function () {\r\n    pm.expect(experiencia).to.not.have.property(\"contrasena\");\r\n    pm.expect(experiencia).to.not.have.property(\"password\");\r\n});\r\n\r\npm.test(\"El método utilizado es POST\", function () {\r\n    pm.expect(pm.request.method).to.eql(\"POST\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\nif (\r\n    pm.response.code === 201 &&\r\n    Number.isInteger(experiencia.id) &&\r\n    experiencia.id > 0 &&\r\n    Number.isInteger(experiencia.usuario) &&\r\n    experiencia.usuario > 0\r\n) {\r\n    pm.collectionVariables.set(\r\n        \"experienciaId\",\r\n        experiencia.id\r\n    );\r\n\r\n    pm.collectionVariables.set(\r\n        \"profesionalId\",\r\n        experiencia.usuario\r\n    );\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"puesto\": \"Electricista de prueba\",\r\n    \"empresa\": \"Empresa Prueba Automatizada\",\r\n    \"anio_inicio\": 2020,\r\n    \"anio_fin\": 2025,\r\n    \"descripcion\": \"Experiencia laboral registrada mediante pruebas automatizadas en Postman.\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias-laborales/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias-laborales",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-39 – Obtener experiencia laboral por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-39 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La experiencia laboral tiene un ID válido\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.id).to.be.a(\"number\");\r\n    pm.expect(experiencia.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El ID coincide con la variable experienciaId\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    const idEsperado = Number(\r\n        pm.collectionVariables.get(\"experienciaId\")\r\n    );\r\n\r\n    pm.expect(experiencia.id).to.eql(idEsperado);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos requeridos\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    [\r\n        \"id\",\r\n        \"puesto\",\r\n        \"empresa\",\r\n        \"anio_inicio\",\r\n        \"anio_fin\",\r\n        \"descripcion\",\r\n        \"usuario\"\r\n    ].forEach(function (campo) {\r\n        pm.expect(experiencia).to.have.property(campo);\r\n    });\r\n});\r\n\r\npm.test(\"Los campos tienen tipos de datos válidos\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.puesto).to.be.a(\"string\");\r\n    pm.expect(experiencia.empresa).to.be.a(\"string\");\r\n    pm.expect(experiencia.anio_inicio).to.be.a(\"number\");\r\n    pm.expect(experiencia.anio_fin).to.satisfy(\r\n        valor => valor === null || typeof valor === \"number\"\r\n    );\r\n    pm.expect(experiencia.descripcion).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"Los años de la experiencia son coherentes\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.anio_inicio).to.be.above(0);\r\n\r\n    if (experiencia.anio_fin !== null) {\r\n        pm.expect(experiencia.anio_fin)\r\n            .to.be.at.least(experiencia.anio_inicio);\r\n    }\r\n});\r\n\r\npm.test(\"La experiencia pertenece a un usuario válido\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.usuario).to.be.a(\"number\");\r\n    pm.expect(experiencia.usuario).to.be.above(0);\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias-laborales/{{experienciaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias-laborales",
+                "{{experienciaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-42 – Actualizar experiencia laboral",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-42 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La experiencia tiene un ID válido\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.id).to.be.a(\"number\");\r\n    pm.expect(experiencia.id).to.be.above(0);\r\n});\r\n\r\npm.test(\"El ID coincide con experienciaId\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    const idEsperado = Number(\r\n        pm.collectionVariables.get(\"experienciaId\")\r\n    );\r\n\r\n    pm.expect(experiencia.id).to.eql(idEsperado);\r\n});\r\n\r\npm.test(\"La respuesta contiene los campos requeridos\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    [\r\n        \"id\",\r\n        \"puesto\",\r\n        \"empresa\",\r\n        \"anio_inicio\",\r\n        \"anio_fin\",\r\n        \"descripcion\",\r\n        \"usuario\"\r\n    ].forEach(function (campo) {\r\n        pm.expect(experiencia).to.have.property(campo);\r\n    });\r\n});\r\n\r\npm.test(\"Los datos se actualizaron correctamente\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    const datosEnviados = JSON.parse(\r\n        pm.variables.replaceIn(pm.request.body.raw)\r\n    );\r\n\r\n    pm.expect(experiencia.puesto).to.eql(datosEnviados.puesto);\r\n    pm.expect(experiencia.empresa).to.eql(datosEnviados.empresa);\r\n    pm.expect(experiencia.anio_inicio).to.eql(datosEnviados.anio_inicio);\r\n    pm.expect(experiencia.anio_fin).to.eql(datosEnviados.anio_fin);\r\n    pm.expect(experiencia.descripcion).to.eql(datosEnviados.descripcion);\r\n});\r\n\r\npm.test(\"Los campos tienen tipos de datos válidos\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.puesto).to.be.a(\"string\");\r\n    pm.expect(experiencia.empresa).to.be.a(\"string\");\r\n    pm.expect(experiencia.anio_inicio).to.be.a(\"number\");\r\n\r\n    pm.expect(experiencia.anio_fin).to.satisfy(\r\n        valor => valor === null || typeof valor === \"number\"\r\n    );\r\n\r\n    pm.expect(experiencia.descripcion).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"Los años de la experiencia son coherentes\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.anio_inicio).to.be.above(0);\r\n\r\n    if (experiencia.anio_fin !== null) {\r\n        pm.expect(experiencia.anio_fin)\r\n            .to.be.at.least(experiencia.anio_inicio);\r\n    }\r\n});\r\n\r\npm.test(\"La experiencia pertenece a un usuario válido\", function () {\r\n    const experiencia = pm.response.json();\r\n\r\n    pm.expect(experiencia.usuario).to.be.a(\"number\");\r\n    pm.expect(experiencia.usuario).to.be.above(0);\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"puesto\": \"Electricista especializado\",\r\n    \"empresa\": \"Empresa Prueba Actualizada\",\r\n    \"anio_inicio\": 2019,\r\n    \"anio_fin\": 2026,\r\n    \"descripcion\": \"Experiencia laboral actualizada mediante pruebas automatizadas en Postman.\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias-laborales/{{experienciaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias-laborales",
+                "{{experienciaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-44 – Obtener experiencias laborales de un profesional",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-44 - Código HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(\r\n        pm.response.headers.get(\"Content-Type\")\r\n    ).to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un listado\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Las experiencias tienen un ID válido\", function () {\r\n    const experiencias = pm.response.json();\r\n\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia.id).to.be.a(\"number\");\r\n        pm.expect(experiencia.id).to.be.above(0);\r\n    });\r\n});\r\n\r\npm.test(\"Las experiencias contienen los campos obligatorios\", function () {\r\n    const experiencias = pm.response.json();\r\n\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia).to.have.property(\"puesto\");\r\n        pm.expect(experiencia).to.have.property(\"empresa\");\r\n        pm.expect(experiencia).to.have.property(\"anio_inicio\");\r\n        pm.expect(experiencia).to.have.property(\"anio_fin\");\r\n        pm.expect(experiencia).to.have.property(\"descripcion\");\r\n        pm.expect(experiencia).to.have.property(\"usuario\");\r\n    });\r\n});\r\n\r\npm.test(\"Las experiencias pertenecen al profesional consultado\", function () {\r\n    const experiencias = pm.response.json();\r\n    const profesionalId = Number(\r\n        pm.variables.get(\"profesionalId\")\r\n    );\r\n\r\n    pm.expect(profesionalId).to.be.above(0);\r\n\r\n    experiencias.forEach(function (experiencia) {\r\n        pm.expect(experiencia.usuario).to.eql(profesionalId);\r\n    });\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profesionales/{{profesionalId}}/experiencias/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profesionales",
+                "{{profesionalId}}",
+                "experiencias",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-40 – Experiencia laboral inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-40 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene un mensaje de error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje de error es válido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n    pm.expect(respuesta.error.length).to.be.above(0);\r\n});\r\n\r\npm.test(\"No se devuelve una experiencia laboral\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"puesto\");\r\n    pm.expect(respuesta).to.not.have.property(\"empresa\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias-laborales/999999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias-laborales",
+                "999999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-45 – Experiencias de un profesional inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-45 - Código HTTP 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"La respuesta es de tipo JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Content-Type es application/json\", function () {\r\n    pm.expect(\r\n        pm.response.headers.get(\"Content-Type\")\r\n    ).to.include(\"application/json\");\r\n});\r\n\r\npm.test(\"La respuesta contiene el campo error\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"El mensaje de error es correcto\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error)\r\n        .to.eql(\"Profesional no encontrado\");\r\n});\r\n\r\npm.test(\"El mensaje de error es un texto válido\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.error).to.be.a(\"string\");\r\n    pm.expect(respuesta.error.trim()).to.not.be.empty;\r\n});\r\n\r\npm.test(\"No se devuelven experiencias laborales\", function () {\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta).to.not.have.property(\"id\");\r\n    pm.expect(respuesta).to.not.have.property(\"puesto\");\r\n    pm.expect(respuesta).to.not.have.property(\"empresa\");\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profesionales/999999/experiencias/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profesionales",
+                "999999",
+                "experiencias",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-43 – Eliminar experiencia laboral",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"AUT-API-43 - Código HTTP 204\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"El ID de la experiencia es válido\", function () {\r\n    const id = Number(pm.variables.get(\"experienciaId\"));\r\n\r\n    pm.expect(id).to.be.a(\"number\");\r\n    pm.expect(id).to.be.above(0);\r\n});\r\n\r\npm.test(\"La respuesta no contiene información\", function () {\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});\r\n\r\npm.test(\"Tiempo de respuesta menor a 2000 ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n// ACTUALIZACIÓN AUTOMÁTICA DE VARIABLES\r\n\r\nif (pm.response.code === 204) {\r\n    pm.collectionVariables.set(\r\n        \"experienciaEliminadaId\",\r\n        pm.variables.get(\"experienciaId\")\r\n    );\r\n\r\n    pm.collectionVariables.unset(\"experienciaId\");\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias-laborales/{{experienciaId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias-laborales",
+                "{{experienciaId}}",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "if (pm.response.code !== 204) {\r",
+          "    pm.test(\"La respuesta tiene Content-Type JSON\", function () {\r",
+          "        const contentType = pm.response.headers.get(\"Content-Type\");\r",
+          "\r",
+          "        pm.expect(contentType).to.exist;\r",
+          "        pm.expect(contentType.toLowerCase()).to.include(\"application/json\");\r",
+          "    });\r",
+          "}\r",
+          "\r",
+          "pm.test(\"Tiempo de respuesta menor a 800 ms\", function () {\r",
+          "    pm.expect(pm.response.responseTime).to.be.below(800);\r",
+          "});\r",
+          ""
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "rolId",
+      "value": ""
+    },
+    {
+      "key": "oficioId",
+      "value": ""
+    },
+    {
+      "key": "ubicacionId",
+      "value": ""
+    },
+    {
+      "key": "contactoId",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "profesionalId",
+      "value": ""
+    },
+    {
+      "key": "nombreRegistro",
+      "value": ""
+    },
+    {
+      "key": "passwordRegistro",
+      "value": ""
+    },
+    {
+      "key": "ubicacionRegistro",
+      "value": ""
+    },
+    {
+      "key": "oficioRegistro",
+      "value": ""
+    },
+    {
+      "key": "dniCorreoDuplicado",
+      "value": ""
+    },
+    {
+      "key": "emailDniDuplicado",
+      "value": ""
+    },
+    {
+      "key": "emailDniInvalido",
+      "value": ""
+    },
+    {
+      "key": "dniCorreoInvalido",
+      "value": ""
+    },
+    {
+      "key": "emailOficioInexistente",
+      "value": ""
+    },
+    {
+      "key": "dniOficioInexistente",
+      "value": ""
+    },
+    {
+      "key": "emailUbicacionInexistente",
+      "value": ""
+    },
+    {
+      "key": "dniUbicacionInexistente",
+      "value": ""
+    },
+    {
+      "key": "emailRolInexistente",
+      "value": ""
+    },
+    {
+      "key": "dniRolInexistente",
+      "value": ""
+    },
+    {
+      "key": "rolAdminId",
+      "value": ""
+    },
+    {
+      "key": "rolEstandarId",
+      "value": ""
+    },
+    {
+      "key": "experienciaEliminadaId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "usuarioAutenticadoId",
+      "value": ""
+    }
+  ]
+}
