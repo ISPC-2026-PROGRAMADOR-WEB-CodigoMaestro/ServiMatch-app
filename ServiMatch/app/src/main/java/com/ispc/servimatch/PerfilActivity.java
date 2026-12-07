@@ -149,9 +149,6 @@ public class PerfilActivity extends AppCompatActivity {
     // CONFIGURAR NAVEGACIÓN SEGÚN ROL
     private void configurarNavegacion() {
 
-        // OCULTAR AMBAS BARRAS INICIALMENTE
-        barraNavigation.setVisibility(View.GONE);
-        barraNavigationAdmin.setVisibility(View.GONE);
 
         if (idRol == 10) {
 
