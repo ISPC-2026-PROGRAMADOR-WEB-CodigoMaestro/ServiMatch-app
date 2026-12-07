@@ -1,4 +1,3 @@
-
 package com.ispc.servimatch;
 
 import android.content.SharedPreferences;
@@ -62,7 +61,6 @@ public class EditarPerfilActivity extends AppCompatActivity {
         btnGuardar = findViewById(R.id.btnGuardarPerfil);
         btnCancelar = findViewById(R.id.btnCancelarPerfil);
 
-        btnGuardar.setEnabled(false);
 
         apiService = RetrofitClient.getClient(this).create(ApiService.class);
 
