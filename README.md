@@ -332,7 +332,7 @@ La carpeta debe contener los siguientes archivos:
 
 #### 7. Ejecutar la colección de Postman
 
-Reemplazar las credenciales del usuario administrador y del usuario estándar por las correspondientes a las cuentas de prueba proporcionadas por el equipo.
+Reemplazar las credenciales del usuario administrador y del usuario estándar por las correspondientes a las cuentas de prueba proporcionadas por el equipo. Las credenciales están al final del archivo.
 
 ```powershell
 newman run "ServiMatch - Pruebas Automatizadas API.postman_collection.json" -e "ServiMatch - Railway.postman_environment.json" --env-var "emailLogin=CORREO_ADMIN" --env-var "passwordLogin=CONTRASEÑA_ADMIN" --env-var "emailEstandar=CORREO_ESTANDAR" --env-var "passwordEstandar=CONTRASEÑA_ESTANDAR" -r htmlextra
@@ -498,8 +498,8 @@ Para evaluar las funcionalidades de ServiMatch, se dispone de cuentas de prueba 
 
 | Rol | Acceso |
 |---|---|
-| Estándar | Email: carlos@gmail.com | Contraseña: Carlos234 |
-| Administrador | Email: agustin@servimatch.com | Contraseña: Admin1234 |
+| Estándar | Email: carlos@gmail.com  Contraseña: Carlos1234 |
+| Administrador | Email: agustin@servimatch.com  Contraseña: Admin1234 |
 
 ---
 
