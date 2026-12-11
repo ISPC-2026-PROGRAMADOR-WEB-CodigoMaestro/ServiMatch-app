@@ -1,4 +1,3 @@
-
 package com.ispc.servimatch.api;
 
 import com.ispc.servimatch.model.Ubicacion;
@@ -6,6 +5,8 @@ import com.ispc.servimatch.model.Oficio;
 import com.ispc.servimatch.model.Usuario;
 import com.ispc.servimatch.model.LoginRequest;
 import com.ispc.servimatch.model.LoginResponse;
+import com.ispc.servimatch.model.Rol;
+import com.ispc.servimatch.model.ExperienciaLaboral;
 
 import java.util.List;
 import java.util.Map;
@@ -81,7 +82,6 @@ public interface ApiService {
             @Header("Authorization") String token
     );
 
-
     // OBTENER PROFESIONALES
     @GET("api/profesionales/")
     Call<List<Usuario>> obtenerProfesionales(
@@ -101,15 +101,15 @@ public interface ApiService {
             @Body Usuario usuario
     );
 
-    // ACTUALIZAR USUARIO (ADMINISTRADOR)
-    @PATCH("api/usuarios/{id}/")
+    // ACTUALIZAR USUARIO (ADMINISTRADOR O PROPIETARIO DE LA CUENTA)
+    @PUT("api/usuarios/{id}/")
     Call<Usuario> actualizarUsuario(
             @Path("id") int id,
             @Header("Authorization") String token,
             @Body Map<String, Object> datos
     );
 
-    // ELIMINAR USUARIO (SOLO ADMINISTRADOR)
+    // ELIMINAR USUARIO (ADMINISTRADOR O PROPIETARIO DE LA CUENTA)
     @DELETE("api/usuarios/{id}/")
     Call<Void> eliminarUsuario(
             @Path("id") int id,
@@ -127,4 +127,50 @@ public interface ApiService {
             @Header("Authorization") String token,
             @Body Map<String, Object> datos
     );
+
+    // ENVIAR MENSAJE DE CONTACTO
+    @POST("api/contactos/")
+    Call<Map<String, Object>> enviarContacto(
+            @Body Map<String, String> datos
+    );
+
+    // OBTENER ROLES
+    @GET("api/roles/")
+    Call<List<Rol>> obtenerRoles();
+
+    // OBTENER MIS EXPERIENCIAS LABORALES
+    @GET("api/experiencias-laborales/")
+    Call<List<ExperienciaLaboral>> obtenerExperiencias(
+            @Header("Authorization") String token
+    );
+
+    // REGISTRAR EXPERIENCIA LABORAL
+    @POST("api/experiencias-laborales/")
+    Call<ExperienciaLaboral> registrarExperiencia(
+            @Header("Authorization") String token,
+            @Body Map<String, Object> datos
+    );
+
+    // MODIFICAR EXPERIENCIA LABORAL
+    @PUT("api/experiencias-laborales/{id}/")
+    Call<ExperienciaLaboral> actualizarExperiencia(
+            @Path("id") int id,
+            @Header("Authorization") String token,
+            @Body Map<String, Object> datos
+    );
+
+    // ELIMINAR EXPERIENCIA LABORAL
+    @DELETE("api/experiencias-laborales/{id}/")
+    Call<Void> eliminarExperiencia(
+            @Path("id") int id,
+            @Header("Authorization") String token
+    );
+
+    // OBTENER EXPERIENCIAS DE UN PROFESIONAL
+    @GET("api/profesionales/{id}/experiencias/")
+    Call<List<ExperienciaLaboral>> obtenerExperienciasProfesional(
+            @Path("id") int id,
+            @Header("Authorization") String token
+    );
+
 }

@@ -1,4 +1,3 @@
-
 package com.ispc.servimatch;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,6 +8,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ImageView;
+import android.content.Intent;
 
 import com.ispc.servimatch.api.ApiService;
 import com.ispc.servimatch.api.RetrofitClient;
@@ -27,18 +28,68 @@ public class ProfesionalesActivity extends AppCompatActivity {
     private TextView tvTituloOficio;
     private TextView tvSinProfesionales;
     private LinearLayout contenedorProfesionales;
-
     private String oficioSeleccionado;
+    private ApiService apiService;
+    private String token;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profesionales);
 
+        apiService = RetrofitClient.getClient(this)
+                .create(ApiService.class);
+
+        SharedPreferences preferencias = getSharedPreferences(
+                "ServiMatchSesion",
+                MODE_PRIVATE
+        );
+
+        token = preferencias.getString("access_token", null);
+
         tvTituloOficio = findViewById(R.id.tvTituloOficio);
         tvSinProfesionales = findViewById(R.id.tvSinProfesionales);
-        contenedorProfesionales =
-                findViewById(R.id.contenedorProfesionales);
+        contenedorProfesionales = findViewById(R.id.contenedorProfesionales);
+
+
+        // RECUPERAR DATOS DEL USUARIO
+        String usuario = getIntent().getStringExtra("usuario");
+        int idUsuario = preferencias.getInt("id_usuario", -1);
+        int idRol = preferencias.getInt("id_rol", -1);
+        String rol = getIntent().getStringExtra("rol");
+
+        // NAVEGACIÓN - INICIO
+        findViewById(R.id.navInicio).setOnClickListener(v -> {
+            Intent intent = new Intent(this, DashboardActivity.class);
+            intent.putExtra("usuario", usuario);
+            intent.putExtra("id_usuario", idUsuario);
+            intent.putExtra("id_rol", idRol);
+            intent.putExtra("rol", rol);
+            startActivity(intent);
+            finish();
+        });
+
+        // NAVEGACIÓN - CONTACTO
+        findViewById(R.id.navContacto).setOnClickListener(v -> {
+            Intent intent = new Intent(this, ContactoActivity.class);
+            intent.putExtra("usuario", usuario);
+            intent.putExtra("id_usuario", idUsuario);
+            intent.putExtra("id_rol", idRol);
+            intent.putExtra("rol", rol);
+            startActivity(intent);
+            finish();
+        });
+
+        // NAVEGACIÓN - PERFIL
+        findViewById(R.id.navPerfil).setOnClickListener(v -> {
+            Intent intent = new Intent(this, PerfilActivity.class);
+            intent.putExtra("usuario", usuario);
+            intent.putExtra("id_usuario", idUsuario);
+            intent.putExtra("id_rol", idRol);
+            intent.putExtra("rol", rol);
+            startActivity(intent);
+            finish();
+        });
 
         oficioSeleccionado =
                 getIntent().getStringExtra("oficio");
@@ -183,10 +234,9 @@ public class ProfesionalesActivity extends AppCompatActivity {
                 if (response.isSuccessful()
                         && response.body() != null) {
 
-                    buscarUbicaciones(
-                            idOficio,
-                            response.body()
-                    );
+                    List<Usuario> profesionales = response.body();
+
+                    buscarUbicaciones(idOficio, profesionales);
 
                 } else if (response.code() == 401) {
 
@@ -249,11 +299,7 @@ public class ProfesionalesActivity extends AppCompatActivity {
                         if (response.isSuccessful()
                                 && response.body() != null) {
 
-                            mostrarProfesionales(
-                                    idOficio,
-                                    usuarios,
-                                    response.body()
-                            );
+                            mostrarProfesionales(idOficio, usuarios, response.body());
 
                         } else {
 
@@ -323,6 +369,24 @@ public class ProfesionalesActivity extends AppCompatActivity {
                         false
                 );
 
+                // VER EXPERIENCIA LABORAL DEL PROFESIONAL
+                ImageView imgVerExperiencia =
+                        card.findViewById(R.id.imgVerExperiencia);
+
+                int idProfesional = usuario.getId();
+
+                imgVerExperiencia.setOnClickListener(v -> {
+                    Intent intent = new Intent(
+                            ProfesionalesActivity.this,
+                            DetalleExperienciaActivity.class
+                    );
+
+                    intent.putExtra("id_profesional", idProfesional);
+                    intent.putExtra("nombre_profesional", usuario.getNombre());
+
+                    startActivity(intent);
+                });
+
                 TextView tvNombreProfesional =
                         card.findViewById(
                                 R.id.tvNombreProfesional
@@ -343,8 +407,17 @@ public class ProfesionalesActivity extends AppCompatActivity {
                                 R.id.tvIconoOficio
                         );
 
+                TextView tvContactoProfesional =
+                        card.findViewById(
+                                R.id.tvContactoProfesional
+                        );
+
                 tvNombreProfesional.setText(
                         usuario.getNombre()
+                );
+
+                tvContactoProfesional.setText(
+                        usuario.getEmail()
                 );
 
                 tvOficioProfesional.setText(

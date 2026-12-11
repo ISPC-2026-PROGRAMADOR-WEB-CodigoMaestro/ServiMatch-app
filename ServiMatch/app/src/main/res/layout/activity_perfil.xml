@@ -57,8 +57,8 @@
                     android:layout_width="100dp"
                     android:layout_height="100dp"
                     android:layout_gravity="center_horizontal"
-                    android:contentDescription="Foto de perfil"
-                    android:src="@drawable/ic_launcher_foreground" />
+                    android:contentDescription="Imagen de perfil predeterminada"
+                    android:src="@drawable/ic_perfil" />
 
                 <!-- NOMBRE DEL USUARIO -->
                 <TextView
@@ -149,17 +149,67 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:layout_marginBottom="28dp"
+                    android:layout_marginBottom="20dp"
                     android:text="Cargando..."
                     android:textColor="@color/texto_secundario"
                     android:textSize="16sp" />
+
+                <!-- ETIQUETA OFICIO -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Oficio"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <!-- OFICIO -->
+                <TextView
+                    android:id="@+id/tvOficio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="28dp"
+                    android:text="Sin oficio registrado"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="16sp" />
+
+                <!-- BOTÓN EDITAR PERFIL -->
+                <Button
+                    android:id="@+id/btnEditarPerfil"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:backgroundTint="@color/color_primario_oscuro"
+                    android:text="Editar perfil"
+                    android:textColor="@color/blanco" />
+
+                <!-- BOTÓN EXPERIENCIA LABORAL -->
+                <Button
+                    android:id="@+id/btnExperienciaLaboral"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:backgroundTint="@color/color_primario_oscuro"
+                    android:text="Experiencia laboral"
+                    android:textColor="@color/blanco"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnEliminarPerfil"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:backgroundTint="@color/rojo"
+                    android:text="Eliminar mi cuenta"
+                    android:textColor="@color/blanco" />
 
                 <!-- BOTÓN CERRAR SESIÓN -->
                 <Button
                     android:id="@+id/btnCerrarSesion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:backgroundTint="@color/color_primario_oscuro"
+                    android:backgroundTint="@color/color_primario"
                     android:text="Cerrar sesión"
                     android:textColor="@color/blanco" />
 
@@ -173,7 +223,8 @@
     <FrameLayout
         android:id="@+id/contenedorNavegacionPerfil"
         android:layout_width="0dp"
-        android:layout_height="72dp"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -183,7 +234,7 @@
             android:id="@+id/barraNavigation"
             layout="@layout/barra_navigation"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:visibility="gone" />
 
         <!-- BARRA DE NAVEGACIÓN ADMINISTRADOR -->
@@ -191,7 +242,7 @@
             android:id="@+id/barraNavigationAdmin"
             layout="@layout/barra_navigation_admin"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:visibility="gone" />
 
     </FrameLayout>

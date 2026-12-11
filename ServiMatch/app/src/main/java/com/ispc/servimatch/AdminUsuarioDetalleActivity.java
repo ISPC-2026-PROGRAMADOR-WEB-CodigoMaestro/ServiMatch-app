@@ -1,4 +1,3 @@
-
 package com.ispc.servimatch;
 
 import android.content.Intent;
@@ -66,9 +65,6 @@ public class AdminUsuarioDetalleActivity extends AppCompatActivity {
         btnEditarUsuario = findViewById(R.id.btnEditarUsuario);
         btnEliminarUsuario = findViewById(R.id.btnEliminarUsuario);
         btnVolverUsuarios = findViewById(R.id.btnVolverUsuarios);
-
-        btnEditarUsuario.setEnabled(false);
-        btnEliminarUsuario.setEnabled(false);
 
         // INICIALIZAR RETROFIT
         apiService = RetrofitClient

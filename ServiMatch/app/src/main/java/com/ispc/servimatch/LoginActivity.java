@@ -1,4 +1,3 @@
-
 package com.ispc.servimatch;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -69,7 +68,7 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.LENGTH_SHORT
                 ).show();
 
-            } else {
+            } else if (LoginValidator.validarCampos(usuario, password)) {
                 iniciarSesion(usuario, password);
             }
         });
@@ -94,6 +93,9 @@ public class LoginActivity extends AppCompatActivity {
                 RetrofitClient.getClient(LoginActivity.this)
                         .create(ApiService.class);
 
+        // Indicar que comienza la operación asíncrona
+        EspressoIdlingResource.incrementar();
+
         apiService.login(request).enqueue(new Callback<LoginResponse>() {
 
             @Override
@@ -101,149 +103,155 @@ public class LoginActivity extends AppCompatActivity {
                     Call<LoginResponse> call,
                     Response<LoginResponse> response) {
 
-                btnIngresar.setEnabled(true);
+                try {
 
-                if (response.isSuccessful() && response.body() != null) {
+                    btnIngresar.setEnabled(true);
 
-                    LoginResponse loginResponse = response.body();
+                    if (response.isSuccessful() && response.body() != null) {
 
-                    String token = loginResponse.getAccess();
+                        LoginResponse loginResponse = response.body();
 
-                    if (token == null || token.isEmpty()) {
+                        String token = loginResponse.getAccess();
+
+                        if (token == null || token.isEmpty()) {
+
+                            Toast.makeText(
+                                    LoginActivity.this,
+                                    "El servidor no devolvió un token de acceso",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            return;
+                        }
+
+                        int idRol = loginResponse.getId_rol();
+
+                        Intent intent;
+
+                        if (idRol == 10) {
+
+                            // ADMINISTRADOR
+                            intent = new Intent(
+                                    LoginActivity.this,
+                                    AdminDashboardActivity.class
+                            );
+
+                        } else if (idRol == 11) {
+
+                            // USUARIO ESTÁNDAR
+                            intent = new Intent(
+                                    LoginActivity.this,
+                                    DashboardActivity.class
+                            );
+
+                        } else {
+
+                            Toast.makeText(
+                                    LoginActivity.this,
+                                    "El usuario no tiene un rol válido: " + idRol,
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            return;
+                        }
+
+                        // Guardar JWT y datos de sesión
+                        SharedPreferences preferencias =
+                                getSharedPreferences(
+                                        "ServiMatchSesion",
+                                        MODE_PRIVATE
+                                );
+
+                        preferencias.edit()
+                                .putString("access_token", token)
+                                .putInt("id_usuario", loginResponse.getId())
+                                .putInt("id_rol", idRol)
+                                .apply();
+
+                        // Compatibilidad con los cambios de develop
+                        SharedPreferences preferences =
+                                getSharedPreferences(
+                                        "ServiMatchPrefs",
+                                        MODE_PRIVATE
+                                );
+
+                        preferences.edit()
+                                .putString("jwt_token", token)
+                                .apply();
+
+                        // Datos enviados al dashboard
+                        intent.putExtra(
+                                "usuario",
+                                loginResponse.getNombre()
+                        );
+
+                        intent.putExtra(
+                                "id_usuario",
+                                loginResponse.getId()
+                        );
+
+                        intent.putExtra(
+                                "id_rol",
+                                idRol
+                        );
+
+                        intent.putExtra(
+                                "rol",
+                                loginResponse.getRol()
+                        );
 
                         Toast.makeText(
                                 LoginActivity.this,
-                                "El servidor no devolvió un token de acceso",
-                                Toast.LENGTH_LONG
+                                loginResponse.getMensaje(),
+                                Toast.LENGTH_SHORT
                         ).show();
 
-                        return;
-                    }
-
-                    int idRol = loginResponse.getId_rol();
-
-                    Intent intent;
-
-                    if (idRol == 10) {
-
-                        // ADMINISTRADOR
-                        intent = new Intent(
-                                LoginActivity.this,
-                                AdminDashboardActivity.class
-                        );
-
-                    } else if (idRol == 11) {
-
-                        // USUARIO ESTÁNDAR
-                        intent = new Intent(
-                                LoginActivity.this,
-                                DashboardActivity.class
-                        );
+                        startActivity(intent);
+                        finish();
 
                     } else {
 
+                        int codigoError = response.code();
+                        String mensajeError;
+
+                        switch (codigoError) {
+
+                            case 401:
+                                mensajeError =
+                                        "Correo electrónico o contraseña incorrectos";
+                                break;
+
+                            case 429:
+                                mensajeError =
+                                        "Demasiados intentos. Esperá un minuto e intentá nuevamente";
+                                break;
+
+                            case 403:
+                                mensajeError =
+                                        "No tenés permisos para iniciar sesión";
+                                break;
+
+                            case 500:
+                                mensajeError =
+                                        "Error interno del servidor";
+                                break;
+
+                            default:
+                                mensajeError =
+                                        "Error al iniciar sesión. Código HTTP: "
+                                                + codigoError;
+                                break;
+                        }
+
                         Toast.makeText(
                                 LoginActivity.this,
-                                "El usuario no tiene un rol válido: " + idRol,
+                                mensajeError,
                                 Toast.LENGTH_LONG
                         ).show();
-
-                        return;
                     }
-
-                    // Guardar JWT y datos de sesión
-                    SharedPreferences preferencias =
-                            getSharedPreferences(
-                                    "ServiMatchSesion",
-                                    MODE_PRIVATE
-                            );
-
-                    preferencias.edit()
-                            .putString("access_token", token)
-                            .putInt("id_usuario", loginResponse.getId())
-                            .putInt("id_rol", idRol)
-                            .apply();
-
-                    // Compatibilidad con los cambios de develop
-                    SharedPreferences preferences =
-                            getSharedPreferences(
-                                    "ServiMatchPrefs",
-                                    MODE_PRIVATE
-                            );
-
-                    preferences.edit()
-                            .putString("jwt_token", token)
-                            .apply();
-
-                    // Datos enviados al dashboard
-                    intent.putExtra(
-                            "usuario",
-                            loginResponse.getNombre()
-                    );
-
-                    intent.putExtra(
-                            "id_usuario",
-                            loginResponse.getId()
-                    );
-
-                    intent.putExtra(
-                            "id_rol",
-                            idRol
-                    );
-
-                    intent.putExtra(
-                            "rol",
-                            loginResponse.getRol()
-                    );
-
-                    Toast.makeText(
-                            LoginActivity.this,
-                            loginResponse.getMensaje(),
-                            Toast.LENGTH_SHORT
-                    ).show();
-
-                    startActivity(intent);
-                    finish();
-
-                } else {
-
-                    int codigoError = response.code();
-                    String mensajeError;
-
-                    switch (codigoError) {
-
-                        case 401:
-                            mensajeError =
-                                    "Correo electrónico o contraseña incorrectos";
-                            break;
-
-                        case 429:
-                            mensajeError =
-                                    "Demasiados intentos. Esperá un minuto e intentá nuevamente";
-                            break;
-
-                        case 403:
-                            mensajeError =
-                                    "No tenés permisos para iniciar sesión";
-                            break;
-
-                        case 500:
-                            mensajeError =
-                                    "Error interno del servidor";
-                            break;
-
-                        default:
-                            mensajeError =
-                                    "Error al iniciar sesión. Código HTTP: "
-                                            + codigoError;
-                            break;
-                    }
-
-                    Toast.makeText(
-                            LoginActivity.this,
-                            mensajeError,
-                            Toast.LENGTH_LONG
-                    ).show();
+                } finally {
+                    // Indicar que finalizó la operación asíncrona
+                    EspressoIdlingResource.decrementar();
                 }
             }
 
@@ -252,13 +260,20 @@ public class LoginActivity extends AppCompatActivity {
                     Call<LoginResponse> call,
                     Throwable t) {
 
-                btnIngresar.setEnabled(true);
+                try {
 
-                Toast.makeText(
-                        LoginActivity.this,
-                        "Error de conexión con el servidor",
-                        Toast.LENGTH_LONG
-                ).show();
+                    btnIngresar.setEnabled(true);
+
+                    Toast.makeText(
+                            LoginActivity.this,
+                            "Error de conexión con el servidor",
+                            Toast.LENGTH_LONG
+                    ).show();
+
+                } finally {
+                    // Indicar que finalizó la operación asíncrona
+                    EspressoIdlingResource.decrementar();
+                }
             }
         });
     }

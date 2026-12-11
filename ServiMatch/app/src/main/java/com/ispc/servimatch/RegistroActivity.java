@@ -95,7 +95,7 @@ public class RegistroActivity extends AppCompatActivity {
                 }
 
                 // Validamos el campo Nombre Completo
-                if (!nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]+")) {
+                if (!RegistroValidator.validarNombre(nombre)) {
 
                     Toast.makeText(RegistroActivity.this,
                             "El nombre solo puede contener letras",
@@ -105,7 +105,7 @@ public class RegistroActivity extends AppCompatActivity {
                 }
 
                 // Validamos el campo Correo Electronico
-                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                if (!RegistroValidator.validarEmail(email)) {
 
                     Toast.makeText(RegistroActivity.this,
                             "Ingrese un correo electronico valido",
@@ -115,7 +115,7 @@ public class RegistroActivity extends AppCompatActivity {
                 }
 
                 // Validamos el campo DNI
-                if (!dni.matches("\\d{7,8}")) {
+                if (!RegistroValidator.validarDNI(dni)) {
 
                     Toast.makeText(RegistroActivity.this,
                             "El DNI debe contener entre 7 y 8 dígitos",
@@ -125,11 +125,12 @@ public class RegistroActivity extends AppCompatActivity {
                 }
 
                 // Validamos el campo Contrasena
-                if (contrasena.length() < 6) {
+                if (!RegistroValidator.validarContrasena(contrasena)) {
 
                     Toast.makeText(RegistroActivity.this,
-                            "La contraseña debe tener al menos 6 caracteres",
-                            Toast.LENGTH_SHORT).show();
+                            "La contraseña debe tener al menos 6 caracteres, " +
+                                    "una mayúscula, un número y un carácter especial.",
+                            Toast.LENGTH_LONG).show();
 
                     return;
                 }
@@ -170,68 +171,86 @@ public class RegistroActivity extends AppCompatActivity {
                         RetrofitClient.getClient(RegistroActivity.this)
                                 .create(ApiService.class);
 
+                // Indicar que comienza la operación asíncrona
+                EspressoIdlingResource.incrementar();
+
                 apiService.registrarUsuario(usuario).enqueue(new Callback<Usuario>() {
 
                     @Override
                     public void onResponse(Call<Usuario> call, Response<Usuario> response) {
 
-                        if (response.isSuccessful()) {
+                        try {
 
-                            Toast.makeText(RegistroActivity.this,
-                                    "Registro exitoso",
-                                    Toast.LENGTH_SHORT).show();
+                            if (response.isSuccessful()) {
 
-                            Intent intent = new Intent(
-                                    RegistroActivity.this,
-                                    LoginActivity.class
-                            );
+                                Toast.makeText(RegistroActivity.this,
+                                        "Registro exitoso",
+                                        Toast.LENGTH_SHORT).show();
 
-                            startActivity(intent);
-                            finish();
+                                Intent intent = new Intent(
+                                        RegistroActivity.this,
+                                        LoginActivity.class
+                                );
 
-                        } else {
+                                startActivity(intent);
+                                finish();
 
-                            try {
+                            } else {
 
-                                String error = response.errorBody() != null
-                                        ? response.errorBody().string()
-                                        : "";
+                                try {
 
-                                if (error.contains("\"email\"")) {
+                                    String error = response.errorBody() != null
+                                            ? response.errorBody().string()
+                                            : "";
 
-                                    Toast.makeText(RegistroActivity.this,
-                                            "El correo electrónico ya está registrado",
-                                            Toast.LENGTH_SHORT).show();
+                                    if (error.contains("\"email\"")) {
 
-                                } else if (error.contains("\"dni\"")) {
+                                        Toast.makeText(RegistroActivity.this,
+                                                "El correo electrónico ya está registrado",
+                                                Toast.LENGTH_SHORT).show();
 
-                                    Toast.makeText(RegistroActivity.this,
-                                            "El DNI ya está registrado",
-                                            Toast.LENGTH_SHORT).show();
+                                    } else if (error.contains("\"dni\"")) {
 
-                                } else {
+                                        Toast.makeText(RegistroActivity.this,
+                                                "El DNI ya está registrado",
+                                                Toast.LENGTH_SHORT).show();
+
+                                    } else {
+
+                                        Toast.makeText(RegistroActivity.this,
+                                                "Error al registrar el usuario",
+                                                Toast.LENGTH_SHORT).show();
+                                    }
+
+                                } catch (Exception e) {
 
                                     Toast.makeText(RegistroActivity.this,
                                             "Error al registrar el usuario",
                                             Toast.LENGTH_SHORT).show();
                                 }
-
-                            } catch (Exception e) {
-
-                                Toast.makeText(RegistroActivity.this,
-                                        "Error al registrar el usuario",
-                                        Toast.LENGTH_SHORT).show();
                             }
-                        }
 
+                        } finally {
+
+                            // Indicar que finalizó la operación asíncrona
+                            EspressoIdlingResource.decrementar();
+                        }
                     }
 
                     @Override
                     public void onFailure(Call<Usuario> call, Throwable t) {
 
-                        Toast.makeText(RegistroActivity.this,
-                                "No se pudo conectar con el servidor",
-                                Toast.LENGTH_SHORT).show();
+                        try {
+
+                            Toast.makeText(RegistroActivity.this,
+                                    "No se pudo conectar con el servidor",
+                                    Toast.LENGTH_SHORT).show();
+
+                        } finally {
+
+                            // Indicar que finalizó la operación asíncrona
+                            EspressoIdlingResource.decrementar();
+                        }
                     }
                 });
             }
@@ -246,12 +265,17 @@ public class RegistroActivity extends AppCompatActivity {
                 RetrofitClient.getClient(RegistroActivity.this)
                         .create(ApiService.class);
 
+        // Indicar que comienza la operación asíncrona
+        EspressoIdlingResource.incrementar();
+
         // Solicitamos las ubicaciones a Django
         apiService.obtenerUbicaciones().enqueue(new Callback<List<Ubicacion>>() {
 
             @Override
             public void onResponse(Call<List<Ubicacion>> call,
                                    Response<List<Ubicacion>> response) {
+
+            try {
 
                 // Verificamos que la respuesta sea correcta
                 if (response.isSuccessful() && response.body() != null) {
@@ -284,15 +308,25 @@ public class RegistroActivity extends AppCompatActivity {
                             "Error al cargar las ubicaciones",
                             Toast.LENGTH_SHORT).show();
                 }
+            } finally {
+                // Indicar que finalizó la operación asíncrona
+                EspressoIdlingResource.decrementar();
+                }
             }
 
             @Override
             public void onFailure(Call<List<Ubicacion>> call, Throwable t) {
 
+            try {
+
                 // Mostramos un mensaje si no se puede conectar con Django
                 Toast.makeText(RegistroActivity.this,
                         "No se pudo conectar con el servidor",
                         Toast.LENGTH_SHORT).show();
+            } finally {
+                // Indicar que finalizó la operación asíncrona
+                EspressoIdlingResource.decrementar();
+                }
             }
         });
     }
@@ -305,12 +339,17 @@ public class RegistroActivity extends AppCompatActivity {
                 RetrofitClient.getClient(RegistroActivity.this)
                         .create(ApiService.class);
 
+        // Indicar que comienza la operación asíncrona
+        EspressoIdlingResource.incrementar();
+
         // Solicitamos los oficios a Django
         apiService.obtenerOficios().enqueue(new Callback<List<Oficio>>() {
 
             @Override
             public void onResponse(Call<List<Oficio>> call,
                                    Response<List<Oficio>> response) {
+
+            try {
 
                 // Verificamos que la respuesta sea correcta
                 if (response.isSuccessful() && response.body() != null) {
@@ -343,15 +382,25 @@ public class RegistroActivity extends AppCompatActivity {
                             "Error al cargar los oficios",
                             Toast.LENGTH_SHORT).show();
                 }
+            } finally {
+                // Indicar que finalizó la operación asíncrona
+                EspressoIdlingResource.decrementar();
+                }
             }
 
             @Override
             public void onFailure(Call<List<Oficio>> call, Throwable t) {
 
+            try {
+
                 // Mostramos un mensaje si no se puede conectar con Django
                 Toast.makeText(RegistroActivity.this,
                         "No se pudo conectar con el servidor",
                         Toast.LENGTH_SHORT).show();
+            } finally {
+                // Indicar que finalizó la operación asíncrona
+                EspressoIdlingResource.decrementar();
+                }
             }
         });
     }
